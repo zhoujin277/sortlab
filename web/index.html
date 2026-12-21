@@ -1,0 +1,2603 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>排序算法可视化实验室</title>
+<link rel="stylesheet" href="https://miaoda.feishu.cn/fonts/css2?family=Noto+Sans+SC:wght@300;400;500;700;900&display=swap">
+<style>
+:root{
+  --bg:#070b16;
+  --panel:rgba(255,255,255,.045);
+  --panel-2:rgba(255,255,255,.025);
+  --line:rgba(255,255,255,.09);
+  --line-2:rgba(255,255,255,.14);
+  --text:#e9effc;
+  --muted:#8c9db8;
+  --dim:#5f708a;
+  --accent:#5b8cff;
+  --accent-2:#22d3ee;
+  --cmp:#fbbf24;
+  --swap:#fb7185;
+  --write:#34d399;
+  --done:#22c55e;
+  --mono:ui-monospace,"JetBrains Mono","SFMono-Regular",Consolas,"Liberation Mono",monospace;
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{
+  margin:0;
+  font-family:"Noto Sans SC",system-ui,-apple-system,"Segoe UI",sans-serif;
+  color:var(--text);
+  background:
+    radial-gradient(900px 520px at 12% -8%, rgba(91,140,255,.18), transparent 60%),
+    radial-gradient(760px 500px at 92% 4%, rgba(34,211,238,.12), transparent 62%),
+    radial-gradient(700px 600px at 60% 110%, rgba(124,58,237,.12), transparent 60%),
+    var(--bg);
+  overflow:hidden;
+}
+body::before{
+  content:"";
+  position:fixed; inset:0; pointer-events:none; opacity:.35;
+  background-image:linear-gradient(rgba(255,255,255,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.035) 1px,transparent 1px);
+  background-size:46px 46px;
+  mask-image:radial-gradient(circle at 50% 20%,#000 0%,transparent 78%);
+}
+.app{position:relative;max-width:1620px;height:100%;margin:0 auto;padding:20px 26px 24px;display:flex;flex-direction:column;gap:16px}
+
+/* ---------- 顶栏 ---------- */
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:20px;flex:0 0 auto}
+.brand{display:flex;align-items:center;gap:14px;min-width:0}
+.logo{width:46px;height:46px;border-radius:14px;display:flex;align-items:flex-end;justify-content:center;gap:4px;padding:9px;
+  background:linear-gradient(160deg,rgba(91,140,255,.28),rgba(34,211,238,.12));
+  border:1px solid rgba(120,170,255,.35);
+  box-shadow:0 8px 26px rgba(45,95,255,.25),inset 0 1px 0 rgba(255,255,255,.2);
+  flex:0 0 auto;
+}
+.logo span{display:block;width:6px;border-radius:3px;background:linear-gradient(180deg,#8fd8ff,#4f7dff);box-shadow:0 0 10px rgba(101,180,255,.6)}
+.logo span:nth-child(1){height:15px}
+.logo span:nth-child(2){height:26px;background:linear-gradient(180deg,#c4b5fd,#7c3aed)}
+.logo span:nth-child(3){height:20px}
+.brand h1{margin:0;font-size:20px;letter-spacing:.4px;font-weight:700;line-height:1.2;white-space:nowrap}
+.brand p{margin:4px 0 0;font-size:12.5px;color:var(--muted);white-space:nowrap}
+.top-right{display:flex;align-items:center;gap:12px;flex:0 0 auto}
+.pill{display:inline-flex;align-items:center;gap:7px;padding:7px 13px;border-radius:999px;font-size:12px;color:#b9c8e0;background:rgba(255,255,255,.055);border:1px solid var(--line)}
+.pill i{width:6px;height:6px;border-radius:50%;background:var(--write);box-shadow:0 0 9px var(--write)}
+.run-btn{display:inline-flex;align-items:center;gap:9px;padding:11px 20px;border:0;border-radius:12px;cursor:pointer;
+  font-size:14px;font-weight:600;color:#04101f;
+  background:linear-gradient(135deg,#7fe7ff,#5b8cff 55%,#a78bfa);
+  box-shadow:0 10px 26px rgba(70,120,255,.35),inset 0 1px 0 rgba(255,255,255,.45);
+  transition:transform .18s,box-shadow .18s;font-family:inherit;
+}
+.run-btn:hover{transform:translateY(-1px);box-shadow:0 14px 32px rgba(70,120,255,.45),inset 0 1px 0 rgba(255,255,255,.45)}
+.run-btn:active{transform:translateY(1px)}
+
+/* ---------- 主区域 ---------- */
+main{flex:1 1 auto;min-height:0;display:grid;grid-template-columns:minmax(352px,392px) 1fr;gap:18px}
+.panel{background:linear-gradient(165deg,rgba(255,255,255,.06),rgba(255,255,255,.018));border:1px solid var(--line);border-radius:20px;display:flex;flex-direction:column;min-height:0;overflow:hidden;
+  box-shadow:0 24px 60px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.07)}
+.panel-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 14px;border-bottom:1px solid var(--line);flex:0 0 auto}
+.seg{display:flex;padding:3px;border-radius:10px;background:rgba(0,0,0,.28);border:1px solid var(--line)}
+.seg-btn{border:0;background:transparent;color:var(--muted);font-size:12px;padding:6px 14px;border-radius:8px;cursor:pointer;font-family:inherit;transition:.18s}
+.seg-btn.active{background:rgba(91,140,255,.22);color:#dbe7ff;box-shadow:inset 0 0 0 1px rgba(91,140,255,.35)}
+.sel{appearance:none;background:rgba(0,0,0,.32);color:#cfe0fb;border:1px solid var(--line-2);border-radius:10px;padding:7px 30px 7px 11px;font-size:12.5px;font-family:inherit;cursor:pointer;
+  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='10' height='6'><path d='M0 0l5 6 5-6z' fill='%238c9db8'/></svg>");background-repeat:no-repeat;background-position:right 11px center}
+.sel:focus{outline:none;border-color:rgba(91,140,255,.6)}
+
+/* ---------- 代码区 ---------- */
+.code-wrap{flex:1 1 auto;min-height:0;display:flex;position:relative;background:rgba(2,6,14,.5)}
+.gutter{flex:0 0 44px;padding:14px 0;overflow:hidden;border-right:1px solid rgba(255,255,255,.05);user-select:none}
+.gutter div{height:20px;line-height:20px;text-align:right;padding-right:10px;font-family:var(--mono);font-size:11.5px;color:#465a75}
+.gutter div.hl{color:#9fc3ff}
+.code-scroll{flex:1 1 auto;position:relative;overflow:hidden;scrollbar-width:thin;scrollbar-color:rgba(120,150,200,.35) transparent}
+textarea#codeArea::-webkit-scrollbar,.code-view::-webkit-scrollbar{width:9px;height:9px}
+textarea#codeArea::-webkit-scrollbar-thumb,.code-view::-webkit-scrollbar-thumb{background:rgba(120,150,200,.3);border-radius:8px}
+textarea#codeArea{position:absolute;inset:0;width:100%;height:100%;resize:none;border:0;outline:none;background:transparent;
+  padding:14px 16px;font-family:var(--mono);font-size:12.8px;line-height:20px;color:#dfe9ff;white-space:pre;tab-size:4;overflow:auto}
+textarea#codeArea::selection{background:rgba(91,140,255,.35)}
+.code-view{position:absolute;inset:0;padding:14px 16px;font-family:var(--mono);font-size:12.8px;line-height:20px;white-space:pre;display:none;height:100%;overflow:auto;pointer-events:auto}
+.code-view .ln{display:block;min-height:20px}
+.code-view .ln.hl{background:linear-gradient(90deg,rgba(91,140,255,.28),rgba(91,140,255,.06) 60%,transparent);box-shadow:inset 2px 0 0 #6ea2ff}
+.code-view .tk-key{color:#c084fc}
+.code-view .tk-type{color:#67e8f9}
+.code-view .tk-str{color:#fcd34d}
+.code-view .tk-num{color:#f9a8d4}
+.code-view .tk-com{color:#52648a;font-style:italic}
+.code-view .tk-fn{color:#93c5fd}
+.code-view .tk-pre{color:#64748b}
+.code-mode-edit .code-view{display:none}
+.code-mode-edit textarea#codeArea{display:block}
+.code-mode-view textarea#codeArea{display:none}
+.code-mode-view .code-view{display:block}
+.code-foot{flex:0 0 auto;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 14px;border-top:1px solid var(--line);background:rgba(0,0,0,.18)}
+.code-foot label{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--muted);min-width:0;flex:0 0 auto}
+.code-foot label>span{white-space:nowrap}
+.code-foot .hint{font-size:11.5px;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:170px}
+.code-foot .hint.err{color:#fb7185}
+.code-foot .hint.ok{color:#5eead4}
+
+/* ---------- 左栏：我的代码 / 参考代码 上下分栏 ---------- */
+.code-col{display:flex;flex-direction:column;gap:14px;min-height:0}
+.code-col .panel{min-height:0}
+#minePanel{flex:1.32 1 0}
+#refPanel{flex:1 1 0}
+.ph-title{display:flex;align-items:baseline;gap:8px;min-width:0;flex:1 1 auto}
+.ph-title b{font-size:13px;font-weight:600;color:#dbe7ff;white-space:nowrap;letter-spacing:.3px}
+.ph-title em{font-size:11px;font-style:normal;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#refPanel .code-wrap{background:rgba(2,6,14,.62)}
+#refPanel .ref-view{background:transparent;user-select:text}
+#refGutter div{color:#3d4f68}
+.ref-foot{flex:0 0 auto;display:flex;justify-content:center;gap:8px;padding:10px 12px;border-top:1px solid var(--line);background:rgba(0,0,0,.18)}
+.ref-foot .btn{flex:0 0 auto;min-width:196px;text-align:center;font-size:12px;white-space:nowrap;padding:8px 16px}
+.ref-foot .btn.primary{background:linear-gradient(135deg,rgba(91,140,255,.28),rgba(34,211,238,.16));border-color:rgba(91,140,255,.45);color:#eaf2ff}
+.ref-foot .btn.primary:hover{background:linear-gradient(135deg,rgba(91,140,255,.4),rgba(34,211,238,.24))}
+textarea#codeArea::placeholder{color:#4a5d78;font-style:normal}
+.mini-run{border:0;border-radius:9px;padding:7px 13px;font-size:12px;font-family:inherit;cursor:pointer;
+  color:#04101f;font-weight:600;white-space:nowrap;flex:0 0 auto;
+  background:linear-gradient(135deg,#8fe9ff,#5b8cff);box-shadow:0 6px 16px rgba(70,120,255,.32);transition:.16s}
+.mini-run:hover{transform:translateY(-1px);box-shadow:0 9px 20px rgba(70,120,255,.42)}
+
+/* ---------- 舞台 ---------- */
+.toolbar{flex:0 0 auto;display:flex;align-items:center;justify-content:space-between;gap:14px;padding:12px 16px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.toolbar .group{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.toolbar label.inline{display:flex;align-items:center;gap:9px;font-size:12px;color:var(--muted)}
+.range{appearance:none;height:4px;border-radius:3px;background:rgba(255,255,255,.14);outline:none}
+.range::-webkit-slider-thumb{appearance:none;width:13px;height:13px;border-radius:50%;background:linear-gradient(180deg,#a8c8ff,#5b8cff);cursor:pointer;box-shadow:0 0 10px rgba(91,140,255,.6);border:1px solid rgba(255,255,255,.35)}
+.range::-moz-range-thumb{width:13px;height:13px;border:0;border-radius:50%;background:#7ea6ff;cursor:pointer}
+.btn{padding:7px 12px;border-radius:9px;background:rgba(255,255,255,.06);border:1px solid var(--line-2);color:#c7d6ee;font-size:12px;cursor:pointer;font-family:inherit;transition:.16s}
+.btn:hover{background:rgba(91,140,255,.18);border-color:rgba(91,140,255,.45);color:#e8f0ff}
+.stats{display:flex;gap:8px;flex-wrap:wrap}
+.stat{min-width:66px;padding:6px 11px;border-radius:10px;background:rgba(0,0,0,.24);border:1px solid var(--line);display:flex;flex-direction:column;gap:2px}
+.stat b{font-size:15px;font-weight:600;font-variant-numeric:tabular-nums;color:#dce9ff;line-height:1.15}
+.stat span{font-size:10.5px;color:var(--dim);letter-spacing:.5px}
+.stat.hot b{color:#ffd479}
+
+.stage{position:relative;flex:1 1 auto;min-height:0;padding:8px 10px 0}
+canvas#stage{display:block;width:100%;height:100%;border-radius:14px}
+.badge-complete{position:absolute;top:16px;left:50%;transform:translate(-50%,-14px) scale(.92);opacity:0;pointer-events:none;
+  padding:8px 20px;border-radius:999px;font-size:13px;font-weight:600;color:#052e16;
+  background:linear-gradient(120deg,#86efac,#22c55e);box-shadow:0 10px 28px rgba(34,197,94,.45);transition:.45s cubic-bezier(.2,.9,.3,1.3)}
+.badge-complete.show{opacity:1;transform:translate(-50%,0) scale(1)}
+.alert{position:absolute;left:50%;top:50%;transform:translate(-50%,-46%);opacity:0;pointer-events:none;max-width:86%;
+  padding:18px 22px;border-radius:16px;background:rgba(28,10,18,.92);border:1px solid rgba(251,113,133,.45);
+  box-shadow:0 24px 60px rgba(0,0,0,.5),0 0 40px rgba(251,113,133,.15);transition:.3s;text-align:left}
+.alert.show{opacity:1;transform:translate(-50%,-50%)}
+.alert b{display:block;font-size:14px;color:#ffb4c1;margin-bottom:7px}
+.alert span{display:block;font-size:12.5px;line-height:1.7;color:#f3d5db;white-space:pre-wrap}
+.custom-pop{position:absolute;left:16px;top:14px;display:none;align-items:center;gap:8px;padding:9px 10px;border-radius:12px;background:rgba(6,12,24,.94);border:1px solid var(--line-2);box-shadow:0 16px 40px rgba(0,0,0,.45);z-index:5}
+.custom-pop.show{display:flex}
+.custom-pop input{width:300px;padding:8px 10px;border-radius:8px;border:1px solid var(--line-2);background:rgba(255,255,255,.06);color:#e8f0ff;font-family:var(--mono);font-size:12.5px;outline:none}
+.custom-pop input:focus{border-color:rgba(91,140,255,.6)}
+
+.statusline{flex:0 0 auto;display:flex;align-items:center;gap:9px;padding:9px 18px;min-height:38px;border-top:1px solid var(--line);background:rgba(0,0,0,.22);font-size:12.5px;color:#a9bcd6}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--accent);box-shadow:0 0 10px rgba(91,140,255,.9);flex:0 0 auto;transition:.2s}
+.dot.cmp{background:var(--cmp);box-shadow:0 0 10px rgba(251,191,36,.9)}
+.dot.swp{background:var(--swap);box-shadow:0 0 10px rgba(251,113,133,.9)}
+.dot.wri{background:var(--write);box-shadow:0 0 10px rgba(52,211,153,.9)}
+.dot.done{background:var(--done);box-shadow:0 0 10px rgba(34,197,94,.9)}
+#statusText{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+.controls{flex:0 0 auto;display:flex;align-items:center;gap:8px;padding:10px 16px;border-top:1px solid var(--line);background:rgba(0,0,0,.16)}
+.icon-btn{width:34px;height:34px;border-radius:10px;border:1px solid var(--line-2);background:rgba(255,255,255,.05);color:#c3d3ec;font-size:13px;cursor:pointer;display:grid;place-items:center;transition:.16s;flex:0 0 auto}
+.icon-btn:hover{background:rgba(91,140,255,.18);color:#eaf2ff}
+.play-btn{width:44px;height:40px;border-radius:12px;border:0;cursor:pointer;font-size:15px;color:#04101f;display:grid;place-items:center;
+  background:linear-gradient(135deg,#8fe9ff,#5b8cff);box-shadow:0 8px 22px rgba(70,120,255,.4);transition:.16s;flex:0 0 auto}
+.play-btn:hover{transform:translateY(-1px)}
+.play-btn.on{background:linear-gradient(135deg,#ffd48a,#fb7185);box-shadow:0 8px 22px rgba(251,113,133,.4)}
+.progress{flex:1 1 auto;min-width:80px}
+.step-label{font-family:var(--mono);font-size:11.5px;color:#8fa4c2;font-variant-numeric:tabular-nums;flex:0 0 auto;min-width:92px;text-align:right}
+.speed{display:flex;align-items:center;gap:8px;font-size:11.5px;color:var(--muted);flex:0 0 auto;padding-left:6px;border-left:1px solid var(--line);margin-left:4px}
+.speed b{font-family:var(--mono);font-size:11.5px;color:#b9ccf0;min-width:30px}
+
+.legend{flex:0 0 auto;display:flex;align-items:center;gap:16px;padding:8px 18px 10px;font-size:11.5px;color:var(--muted);flex-wrap:wrap;border-top:1px solid rgba(255,255,255,.04)}
+.lg{display:inline-flex;align-items:center;gap:6px}
+.lg i{width:9px;height:9px;border-radius:3px;display:inline-block}
+.log-toggle{margin-left:auto;cursor:pointer;color:#7f93b5;user-select:none;position:relative}
+.log-toggle:hover{color:#b9ccf0}
+.logbox{flex:0 0 auto;height:0;overflow:hidden;transition:height .22s;background:rgba(0,0,0,.3);border-top:1px solid rgba(255,255,255,.05)}
+.logbox.open{height:112px}
+.logbox pre{margin:0;padding:10px 16px;height:100%;overflow:auto;font-family:var(--mono);font-size:11.5px;color:#9fd4c4;white-space:pre-wrap;line-height:1.7}
+
+@media (max-width:1180px){
+  .brand p{display:none}
+  main{grid-template-columns:minmax(320px,340px) 1fr}
+}
+@media (max-width:980px){
+  body{overflow:auto}
+  .app{height:auto;min-height:100%;padding:16px}
+  main{grid-template-columns:1fr;height:auto}
+  .code-col{height:auto;gap:12px}
+  #minePanel{height:440px;flex:0 0 auto}
+  #refPanel{height:380px;flex:0 0 auto}
+  .stage-panel{height:620px}
+  .brand h1{font-size:17px}
+  .top-right .pill{display:none}
+}
+/* ===================== 布局微调 ===================== */
+/* 舞台留白加大：柱状图整体缩小、居中更透气 */
+.stage{padding:12px 16px 0}
+/* 底部"当前步骤"文字放大 */
+.statusline{min-height:86px;padding:16px 24px;font-size:17px;line-height:1.55;
+  color:#dbe7ff;justify-content:center;gap:12px;letter-spacing:.2px;
+  background:linear-gradient(180deg,rgba(0,0,0,.20),rgba(0,0,0,.30))}
+.statusline .dot{width:11px;height:11px}
+#statusText{white-space:normal;overflow:visible;text-overflow:clip;font-weight:500}
+/* 进度计数跟着放大 */
+.step-label{font-size:15px;min-width:104px;color:#cfe0fb}
+.legend{font-size:12px;gap:14px}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="topbar">
+    <div class="brand">
+      <div class="logo"><span></span><span></span><span></span></div>
+      <div>
+        <h1>排序算法可视化实验室</h1>
+        <p>粘贴你自己的 C 语言排序函数 · 逐帧看见每一次比较、交换与写入</p>
+      </div>
+    </div>
+    <div class="top-right">
+      <span class="pill"><i id="pillDot"></i><span id="pillText">本地 C 解释器 · 逐帧可视化</span></span>
+      <button class="run-btn" id="runBtn"><span>▶</span><span>运行可视化</span></button>
+    </div>
+  </header>
+
+  <main>
+    <!-- ===== 左栏：我的代码（可粘贴运行） + 参考代码（只读示例库） ===== -->
+    <aside class="code-col">
+      <div class="panel code-panel" id="minePanel">
+        <div class="panel-head">
+          <div class="ph-title"><b>我的代码</b></div>
+          <button class="mini-run" id="mineRunBtn" title="运行上栏里的这段代码">▶ 运行</button>
+          <div class="seg" id="modeSeg">
+            <button class="seg-btn active" data-mode="edit"><span>编辑</span></button>
+            <button class="seg-btn" data-mode="view"><span>阅读</span></button>
+          </div>
+        </div>
+        <div class="code-wrap code-mode-edit" id="codeWrap">
+          <div class="gutter" id="gutter"></div>
+          <div class="code-scroll" id="codeScroll">
+            <textarea id="codeArea" spellcheck="false" autocapitalize="off" autocorrect="off" wrap="off" placeholder="在这里粘贴你自己的 C 排序函数，例如：
+void mySort(int a[], int n) {
+    int i, j, tmp;
+    for (i = 0; i < n - 1; i++)
+        for (j = 0; j < n - 1 - i; j++)
+            if (a[j] > a[j + 1]) { tmp = a[j]; a[j] = a[j + 1]; a[j + 1] = tmp; }
+}"></textarea>
+            <div class="code-view" id="codeView"></div>
+          </div>
+        </div>
+        <div class="code-foot">
+          <label><span>入口函数</span><select class="sel" id="entrySelect"></select></label>
+          <span class="hint" id="parseHint">解析中…</span>
+        </div>
+      </div>
+
+      <div class="panel" id="refPanel">
+        <div class="panel-head">
+          <div class="ph-title"><b>参考代码</b><em>示例库 · 只读</em></div>
+          <select class="sel" id="presetSelect" title="切换参考算法"></select>
+        </div>
+        <div class="code-wrap code-mode-view">
+          <div class="gutter" id="refGutter"></div>
+          <div class="code-scroll" id="refScroll">
+            <div class="code-view ref-view" id="refView"></div>
+          </div>
+        </div>
+        <div class="ref-foot">
+          <button class="btn" id="refLoadBtn"><span>复制到我的代码</span></button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- ===== 舞台面板 ===== -->
+    <section class="panel stage-panel">
+      <div class="toolbar">
+        <div class="group">
+          <label class="inline"><span>数据量</span><input type="range" class="range" id="sizeRange" min="5" max="60" value="16"><b id="sizeVal" style="color:#cfe0fb;font-family:var(--mono);min-width:18px">16</b></label>
+          <button class="btn" id="shuffleBtn"><span>重新随机</span></button>
+          <button class="btn" id="customBtn"><span>自定义数据</span></button>
+        </div>
+        <div class="stats">
+          <div class="stat"><b id="stCmp">0</b><span>比较</span></div>
+          <div class="stat"><b id="stSwp">0</b><span>交换</span></div>
+          <div class="stat"><b id="stWri">0</b><span>写入</span></div>
+          <div class="stat"><b id="stStep">0</b><span>步骤</span></div>
+        </div>
+      </div>
+
+      <div class="stage" id="stageWrap">
+        <canvas id="stage"></canvas>
+        <div class="badge-complete" id="completeBadge"><span>排序完成 ✓</span></div>
+        <div class="alert" id="alertBox"><b id="alertTitle"></b><span id="alertMsg"></span></div>
+        <div class="custom-pop" id="customPop">
+          <input id="customInput" placeholder="输入数字，用空格 / 逗号分隔">
+          <button class="btn" id="customOk"><span>应用</span></button>
+        </div>
+      </div>
+
+      <div class="statusline">
+        <span class="dot" id="dot"></span>
+        <span id="statusText">准备就绪 · 点击「运行可视化」开始</span>
+      </div>
+
+      <div class="controls">
+        <button class="icon-btn" id="resetBtn" title="回到开头">↺</button>
+        <button class="icon-btn" id="prevBtn" title="上一步">⏮</button>
+        <button class="play-btn" id="playBtn" title="播放 / 暂停">▶</button>
+        <button class="icon-btn" id="nextBtn" title="下一步">⏭</button>
+        <input type="range" class="range progress" id="progress" min="0" max="0" value="0">
+        <span class="step-label" id="stepLabel">0 / 0</span>
+        <label class="speed"><span>速度</span><input type="range" class="range" id="speedRange" min="1" max="24" value="6" style="width:70px"><b id="speedVal">6×</b></label>
+      </div>
+
+      <div class="legend">
+        <span class="lg"><i style="background:#6b7cff"></i><span>待排序</span></span>
+        <span class="lg"><i style="background:#fbbf24"></i><span>比较</span></span>
+        <span class="lg"><i style="background:#fb7185"></i><span>交换</span></span>
+        <span class="lg"><i style="background:#34d399"></i><span>写入</span></span>
+        <span class="lg"><i style="background:#22c55e"></i><span>已有序</span></span>
+        <span class="log-toggle" id="logToggle"><span>输出日志 ▾</span></span>
+      </div>
+      <div class="logbox" id="logBox"><pre id="logText"></pre></div>
+    </section>
+  </main>
+</div>
+
+<!-- =========================================================
+     MINI C 解释器
+     ========================================================= -->
+<script>
+/* ============================================================
+   MiniC —— 极简 C 子集解释器（排序算法可视化专用）
+   支持：函数定义/递归、数组与指针形参、if/while/for/do-while、
+        复合赋值、自增自减、& 与 *、关系/算术/逻辑运算、printf
+   输出：执行事件流（compare / swap / write / log）+ 统计
+   ============================================================ */
+(function (root) {
+  'use strict';
+
+  const TYPE_WORDS = new Set(['void', 'char', 'short', 'int', 'long', 'float', 'double', 'bool', '_Bool',
+    'size_t', 'ssize_t', 'int8_t', 'int16_t', 'int32_t', 'int64_t', 'uint8_t', 'uint16_t', 'uint32_t', 'uint64_t', 'byte']);
+  const QUAL_WORDS = new Set(['const', 'static', 'extern', 'register', 'volatile', 'auto', 'inline', 'signed', 'unsigned', 'typedef']);
+  const CONTROL_WORDS = new Set(['if', 'else', 'for', 'while', 'do', 'switch', 'case', 'default', 'break', 'continue', 'return', 'goto']);
+  const KEYWORDS = new Set([...TYPE_WORDS, ...QUAL_WORDS, ...CONTROL_WORDS, 'struct', 'union', 'enum', 'sizeof']);
+
+  const THREE_OPS = new Set(['<<=', '>>=']);
+  const TWO_OPS = new Set(['++', '--', '+=', '-=', '*=', '/=', '%=', '&=', '|=', '^=', '==', '!=', '<=', '>=', '&&', '||', '<<', '>>', '->']);
+
+  function isDigit(c) { return c >= '0' && c <= '9'; }
+  function isAlpha(c) { return (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || c === '_' || c > '\x7f'; }
+  function isAlphaNum(c) { return isAlpha(c) || isDigit(c); }
+
+  function rtError(msg, line) {
+    const e = new Error(msg);
+    e.isRuntime = true;
+    e.sourceLine = line;
+    e.userMessage = msg;
+    return e;
+  }
+
+  /* ---------------- 词法分析 ---------------- */
+  function tokenize(src) {
+    const tokens = [];
+    let i = 0, line = 1;
+    const push = (type, value, l) => tokens.push({ type, value, line: l });
+
+    while (i < src.length) {
+      const c = src[i];
+      if (c === '\n') { line++; i++; continue; }
+      if (c === ' ' || c === '\t' || c === '\r' || c === '\f' || c === '\v') { i++; continue; }
+
+      // 预处理指令整行跳过
+      if (c === '#') { while (i < src.length && src[i] !== '\n') i++; continue; }
+      // 注释
+      if (c === '/' && src[i + 1] === '/') { while (i < src.length && src[i] !== '\n') i++; continue; }
+      if (c === '/' && src[i + 1] === '*') {
+        i += 2;
+        while (i < src.length && !(src[i] === '*' && src[i + 1] === '/')) { if (src[i] === '\n') line++; i++; }
+        i += 2; continue;
+      }
+
+      // 数字
+      if (isDigit(c) || (c === '.' && isDigit(src[i + 1] || ''))) {
+        const startLine = line;
+        let s = '';
+        if (c === '0' && /[xX]/.test(src[i + 1] || '')) {
+          s = src.substr(i, 2); i += 2;
+          while (/[0-9a-fA-F]/.test(src[i] || '')) { s += src[i]; i++; }
+        } else {
+          while (isDigit(src[i] || '')) { s += src[i]; i++; }
+          if (src[i] === '.') { s += '.'; i++; while (isDigit(src[i] || '')) { s += src[i]; i++; } }
+          if (/[eE]/.test(src[i] || '')) {
+            s += src[i]; i++;
+            if (/[+-]/.test(src[i] || '')) { s += src[i]; i++; }
+            while (isDigit(src[i] || '')) { s += src[i]; i++; }
+          }
+        }
+        while (/[uUlLfF]/.test(src[i] || '')) i++;
+        const val = (s[0] === '0' && (s[1] === 'x' || s[1] === 'X')) ? parseInt(s, 16) : parseFloat(s);
+        push('num', val, startLine); continue;
+      }
+
+      // 标识符 / 关键字
+      if (isAlpha(c)) {
+        const startLine = line;
+        let s = '';
+        while (isAlphaNum(src[i] || '')) { s += src[i]; i++; }
+        push(KEYWORDS.has(s) ? 'kw' : 'id', s, startLine); continue;
+      }
+
+      // 字符串
+      if (c === '"') {
+        const startLine = line; let s = ''; i++;
+        while (i < src.length && src[i] !== '"') {
+          if (src[i] === '\\') {
+            const n = src[i + 1];
+            s += n === 'n' ? '\n' : n === 't' ? '\t' : n === 'r' ? '\r' : n === '0' ? '\0' : n;
+            i += 2;
+          } else { s += src[i]; i++; }
+        }
+        i++;
+        push('str', s, startLine); continue;
+      }
+
+      // 字符
+      if (c === "'") {
+        const startLine = line; let val = 0; i++;
+        if (src[i] === '\\') {
+          const n = src[i + 1];
+          val = n === 'n' ? 10 : n === 't' ? 9 : n === 'r' ? 13 : n === '0' ? 0 : n.charCodeAt(0);
+          i += 2;
+        } else { val = src[i].charCodeAt(0); i++; }
+        while (i < src.length && src[i] !== "'") i++;
+        i++;
+        push('num', val, startLine); continue;
+      }
+
+      // 运算符
+      const three = src.substr(i, 3);
+      if (THREE_OPS.has(three)) { push('op', three, line); i += 3; continue; }
+      const two = src.substr(i, 2);
+      if (TWO_OPS.has(two)) { push('op', two, line); i += 2; continue; }
+      push('op', c, line); i++;
+    }
+    push('eof', '', line);
+    return tokens;
+  }
+
+  /* ---------------- 语法分析 ---------------- */
+  function isTypeStart(tok) {
+    if (!tok || tok.type !== 'kw') return false;
+    return TYPE_WORDS.has(tok.value) || QUAL_WORDS.has(tok.value) || tok.value === 'struct' || tok.value === 'union' || tok.value === 'enum';
+  }
+
+  class Parser {
+    constructor(tokens) { this.ts = tokens; this.i = 0; this.typeAliases = new Set(); }
+    isTypeStartTok(tok) {
+      if (!tok) return false;
+      if (tok.type === 'kw') return TYPE_WORDS.has(tok.value) || QUAL_WORDS.has(tok.value) || tok.value === 'struct' || tok.value === 'union' || tok.value === 'enum';
+      if (tok.type === 'id') return this.typeAliases.has(tok.value);
+      return false;
+    }
+    peek(k) { return this.ts[Math.min(this.i + (k || 0), this.ts.length - 1)]; }
+    next() { return this.ts[this.i++]; }
+    at(v) { return this.peek().value === v && this.peek().type !== 'eof'; }
+    eat(v) { return this.at(v) ? this.next() : null; }
+    expect(v) { if (!this.at(v)) this.fail(`这里应该有 '${v}'`); return this.next(); }
+    expectId(what) {
+      const t = this.peek();
+      if (t.type !== 'id') this.fail(`这里应该是一个${what || '标识符'}`);
+      this.i++;
+      return t;
+    }
+    fail(msg) {
+      const t = this.peek();
+      const e = new Error(msg);
+      e.isSyntax = true;
+      e.sourceLine = t.line;
+      e.userMessage = msg;
+      throw e;
+    }
+
+    // 类型说明符 + 指针星号
+    parseSpecifiers() {
+      let base = 'int', stars = 0, sawType = false;
+      for (;;) {
+        const t = this.peek();
+        if (t.type !== 'kw' && !(t.type === 'id' && this.typeAliases.has(t.value))) break;
+        if (t.type === 'id') { this.next(); base = t.value; sawType = true; stars += 0; while (this.at('*')) { this.next(); stars++; } continue; }
+        if (t.value === 'struct' || t.value === 'union' || t.value === 'enum') {
+          this.next();
+          if (this.peek().type === 'id') this.next();
+          base = 'struct'; sawType = true; continue;
+        }
+        if (TYPE_WORDS.has(t.value)) {
+          this.next(); sawType = true;
+          if (!['signed', 'unsigned', 'void', 'bool', '_Bool'].includes(t.value)) base = t.value;
+          else if (t.value === 'unsigned') base = 'unsigned';
+          continue;
+        }
+        if (QUAL_WORDS.has(t.value)) { this.next(); continue; }
+        break;
+      }
+      while (this.at('*')) { this.next(); stars++; }
+      return { base, stars, sawType };
+    }
+
+    parseProgram() {
+      const functions = {}, order = [], globals = [];
+      while (this.peek().type !== 'eof') {
+        if (this.at('typedef')) {
+          this.next();
+          let last = null;
+          while (this.peek().type !== 'eof' && !this.at(';')) {
+            const t = this.next();
+            if (t.type === 'id') last = t.value;
+          }
+          this.expect(';');
+          if (last) this.typeAliases.add(last);
+          continue;
+        }
+        if (!this.isTypeStartTok(this.peek())) this.fail('无法识别的代码结构（顶层只支持函数和全局变量声明）');
+        const line = this.peek().line;
+        const info = this.parseSpecifiers();
+        if (this.peek().type !== 'id') this.fail('这里应该有函数名或变量名');
+        const nameTok = this.next();
+
+        if (this.at('(')) {
+          this.next();
+          const params = this.parseParams();
+          this.expect(')');
+          if (this.at(';')) { this.next(); continue; } // 原型声明
+          const body = this.parseBlock();
+          functions[nameTok.value] = { name: nameTok.value, params, body, line };
+          if (!order.includes(nameTok.value)) order.push(nameTok.value);
+          continue;
+        }
+
+        // 全局变量
+        const decls = this.parseDeclaratorsAfterName(nameTok, info.stars);
+        this.expect(';');
+        for (const d of decls) globals.push(d);
+      }
+      return { functions, order, globals };
+    }
+
+    parseParams() {
+      const params = [];
+      if (this.at(')')) return params;
+      if (this.at('void') && this.peek(1).value === ')') { this.next(); return params; }
+      for (;;) {
+        if (this.at('...')) { this.next(); break; }
+        const info = this.parseSpecifiers();
+        let name = null, isArray = false;
+        if (this.peek().type === 'id') name = this.next().value;
+        while (this.at('[')) { this.next(); if (!this.at(']')) this.parseExpr(); this.expect(']'); isArray = true; }
+        params.push({ name: name || ('arg' + params.length), isPtr: info.stars > 0 || isArray });
+        if (this.at(',')) { this.next(); continue; }
+        break;
+      }
+      return params;
+    }
+
+    // 已读到变量名之后
+    parseDeclaratorsAfterName(nameTok, stars) {
+      const decls = [];
+      let curName = nameTok, curStars = stars || 0;
+      for (;;) {
+        let size = null, init = null;
+        if (this.at('[')) {
+          this.next();
+          if (!this.at(']')) size = this.parseExpr();
+          this.expect(']');
+        }
+        if (this.at('=')) {
+          this.next();
+          if (this.at('{')) {
+            this.next();
+            const items = [];
+            while (!this.at('}')) {
+              if (this.at('{')) { this.next(); const sub = []; while (!this.at('}')) { sub.push(this.parseAssign()); if (this.at(',')) this.next(); } this.expect('}'); items.push({ type: 'InitList', items: sub }); }
+              else items.push(this.parseAssign());
+              if (this.at(',')) this.next(); else break;
+            }
+            this.expect('}');
+            init = { type: 'InitList', items };
+          } else {
+            init = this.parseAssign();
+          }
+        }
+        decls.push({ name: curName.value, stars: curStars, size, init, line: curName.line });
+        if (this.at(',')) {
+          this.next();
+          while (this.at('*')) { this.next(); curStars++; }
+          curName = this.expectId('变量名');
+          curStars = 0;
+          continue;
+        }
+        break;
+      }
+      return decls;
+    }
+
+    parseBlock() {
+      const line = this.expect('{').line;
+      const body = [];
+      while (!this.at('}')) {
+        if (this.peek().type === 'eof') this.fail('代码块没有闭合，缺少 }');
+        body.push(this.parseStatement());
+      }
+      this.expect('}');
+      return { type: 'Block', body, line };
+    }
+
+    parseStatement() {
+      const t = this.peek();
+      const line = t.line;
+      if (this.at('{')) return this.parseBlock();
+      if (this.at(';')) { this.next(); return { type: 'Empty', line }; }
+
+      if (t.type === 'kw') {
+        switch (t.value) {
+          case 'if': {
+            this.next(); this.expect('(');
+            const cond = this.parseExpr(); this.expect(')');
+            const then = this.parseStatement();
+            let els = null;
+            if (this.at('else')) { this.next(); els = this.parseStatement(); }
+            return { type: 'If', cond, then, els, line };
+          }
+          case 'while': {
+            this.next(); this.expect('(');
+            const cond = this.parseExpr(); this.expect(')');
+            return { type: 'While', cond, body: this.parseStatement(), line };
+          }
+          case 'do': {
+            this.next();
+            const body = this.parseStatement();
+            this.expect('while'); this.expect('(');
+            const cond = this.parseExpr(); this.expect(')'); this.expect(';');
+            return { type: 'DoWhile', cond, body, line };
+          }
+          case 'for': {
+            this.next(); this.expect('(');
+            let init = null;
+            if (!this.at(';')) {
+              if (this.isTypeStartTok(this.peek())) init = this.parseDeclaration();
+              else { init = { type: 'ExprStmt', expr: this.parseExpr(), line: this.peek().line }; this.expect(';'); }
+            } else this.next();
+            let cond = null;
+            if (!this.at(';')) cond = this.parseExpr();
+            this.expect(';');
+            let update = null;
+            if (!this.at(')')) update = this.parseExpr();
+            this.expect(')');
+            return { type: 'For', init, cond, update, body: this.parseStatement(), line };
+          }
+          case 'return': {
+            this.next();
+            let expr = null;
+            if (!this.at(';')) expr = this.parseExpr();
+            this.expect(';');
+            return { type: 'Return', expr, line };
+          }
+          case 'break': this.next(); this.expect(';'); return { type: 'Break', line };
+          case 'continue': this.next(); this.expect(';'); return { type: 'Continue', line };
+          case 'switch':
+            this.fail('暂不支持 switch 语句，请改用 if / else');
+            break;
+          case 'goto':
+            this.fail('暂不支持 goto 语句');
+            break;
+          default: break;
+        }
+      }
+      if (this.isTypeStartTok(t)) return this.parseDeclaration();
+      const expr = this.parseExpr();
+      this.expect(';');
+      return { type: 'ExprStmt', expr, line };
+    }
+
+    parseDeclaration() {
+      const line = this.peek().line;
+      const info = this.parseSpecifiers();
+      if (this.peek().type !== 'id') this.fail('变量声明缺少变量名');
+      const nameTok = this.next();
+      const decls = this.parseDeclaratorsAfterName(nameTok, info.stars);
+      this.expect(';');
+      return { type: 'VarDecl', decls, line };
+    }
+
+    parseExpr() { return this.parseAssign(); }
+
+    parseAssign() {
+      const left = this.parseTernary();
+      const t = this.peek();
+      if (t.type === 'op' && ['=', '+=', '-=', '*=', '/=', '%=', '&=', '|=', '^=', '<<=', '>>='].includes(t.value)) {
+        this.next();
+        const value = this.parseAssign();
+        return { type: 'Assign', op: t.value, target: left, value, line: left.line };
+      }
+      return left;
+    }
+
+    parseTernary() {
+      const cond = this.parseBinary(0);
+      if (this.at('?')) {
+        this.next();
+        const a = this.parseExpr();
+        this.expect(':');
+        const b = this.parseAssign();
+        return { type: 'Cond', cond, a, b, line: cond.line };
+      }
+      return cond;
+    }
+
+    parseBinary(level) {
+      const LEVELS = [['||'], ['&&'], ['|'], ['^'], ['&'], ['==', '!='], ['<', '>', '<=', '>='], ['<<', '>>'], ['+', '-'], ['*', '/', '%']];
+      if (level >= LEVELS.length) return this.parseUnary();
+      let left = this.parseBinary(level + 1);
+      for (;;) {
+        const t = this.peek();
+        if (t.type === 'op' && LEVELS[level].includes(t.value)) {
+          this.next();
+          const right = this.parseBinary(level + 1);
+          left = { type: 'Binary', op: t.value, left, right, line: left.line };
+        } else break;
+      }
+      return left;
+    }
+
+    parseUnary() {
+      const t = this.peek();
+      if (t.type === 'op' && (t.value === '++' || t.value === '--')) {
+        this.next();
+        return { type: 'Update', op: t.value, target: this.parseUnary(), prefix: true, line: t.line };
+      }
+      if (t.type === 'op' && ['!', '~', '-', '+'].includes(t.value)) {
+        this.next();
+        return { type: 'Unary', op: t.value, expr: this.parseUnary(), line: t.line };
+      }
+      if (t.type === 'op' && t.value === '*') {
+        this.next();
+        return { type: 'Deref', expr: this.parseUnary(), line: t.line };
+      }
+      if (t.type === 'op' && t.value === '&') {
+        this.next();
+        return { type: 'Addr', expr: this.parseUnary(), line: t.line };
+      }
+      if (t.value === 'sizeof' && t.type === 'kw') {
+        this.next();
+        if (this.at('(')) {
+          this.next();
+          if (this.isTypeStartTok(this.peek())) {
+            this.parseSpecifiers();
+            this.expect(')');
+            return { type: 'Num', value: 4, line: t.line };
+          }
+          const e = this.parseExpr();
+          this.expect(')');
+          return { type: 'Unary', op: 'sizeof', expr: e, line: t.line };
+        }
+        const e = this.parseUnary();
+        return { type: 'Unary', op: 'sizeof', expr: e, line: t.line };
+      }
+      if (t.value === '(' && this.isTypeStartTok(this.peek(1))) {
+        this.next();
+        this.parseSpecifiers();
+        this.expect(')');
+        return this.parseUnary();
+      }
+      return this.parsePostfix();
+    }
+
+    parsePostfix() {
+      let node = this.parsePrimary();
+      for (;;) {
+        if (this.at('[')) {
+          this.next();
+          const idx = this.parseExpr();
+          this.expect(']');
+          node = { type: 'Index', obj: node, idx, line: node.line };
+          continue;
+        }
+        if (this.at('(')) {
+          this.next();
+          const args = [];
+          while (!this.at(')')) { args.push(this.parseAssign()); if (this.at(',')) this.next(); else break; }
+          this.expect(')');
+          node = { type: 'Call', fn: node, args, line: node.line };
+          continue;
+        }
+        if (this.at('++') || this.at('--')) {
+          const op = this.next().value;
+          node = { type: 'Update', op, target: node, prefix: false, line: node.line };
+          continue;
+        }
+        break;
+      }
+      return node;
+    }
+
+    parsePrimary() {
+      const t = this.peek();
+      if (t.type === 'num') { this.next(); return { type: 'Num', value: t.value, line: t.line }; }
+      if (t.type === 'str') { this.next(); return { type: 'Str', value: t.value, line: t.line }; }
+      if (t.type === 'id') {
+        this.next();
+        if (t.value === 'NULL' || t.value === 'nullptr') return { type: 'Num', value: 0, line: t.line };
+        if (t.value === 'true') return { type: 'Num', value: 1, line: t.line };
+        if (t.value === 'false') return { type: 'Num', value: 0, line: t.line };
+        return { type: 'Var', name: t.value, line: t.line };
+      }
+      if (this.at('(')) {
+        this.next();
+        const e = this.parseExpr();
+        this.expect(')');
+        return e;
+      }
+      this.fail(`无法解析的符号 '${t.value || '行尾'}'`);
+    }
+  }
+
+  /* ---------------- 运行时 ---------------- */
+  class Env {
+    constructor(parent) { this.parent = parent || null; this.vars = new Map(); }
+    declare(name, v) { this.vars.set(name, v); }
+    find(name) { let e = this; while (e) { if (e.vars.has(name)) return e; e = e.parent; } return null; }
+    get(name, line) {
+      const e = this.find(name);
+      if (!e) throw rtError(`变量 '${name}' 未声明（是否忘记定义或拼写有误？）`, line);
+      return e.vars.get(name);
+    }
+    set(name, v, line) {
+      const e = this.find(name);
+      if (!e) throw rtError(`变量 '${name}' 未声明`, line);
+      e.vars.set(name, v);
+    }
+  }
+
+  function toInt(v) {
+    if (typeof v === 'number') return Math.trunc(v);
+    if (v && v.__ptr) throw rtError('指针不能当作数字参与运算');
+    return Math.trunc(Number(v) || 0);
+  }
+  function isNum(v) { return typeof v === 'number'; }
+  function numOf(v) { return typeof v === 'number' ? v : (v && v.__ptr ? 0 : Number(v) || 0); }
+
+  function resolveIndex(base, idx) {
+    if (base && base.__arr) return { arr: base, index: idx };
+    if (base && base.__ptr) return { arr: base.arr, index: base.idx + idx };
+    if (base && base.__str) return null;
+    throw rtError('对一个不是数组/指针的变量使用了 [ ] 下标访问');
+  }
+
+  class Interp {
+    constructor(program, opts) {
+      this.program = program;
+      this.functions = program.functions;
+      this.opts = opts || {};
+      this.events = [];
+      this.stats = { compares: 0, swaps: 0, writes: 0, reads: 0 };
+      this.steps = 0;
+      this.maxSteps = this.opts.maxSteps || 3000000;
+      this.maxEvents = this.opts.maxEvents || 80000;
+      this.out = '';
+      this.line = 1;
+      this.mainArr = null;
+      this.autoFill = null;
+      this.depth = 0;
+      this.maxDepth = 140;
+    }
+
+    pushEvent(ev) {
+      if (this.mainArr && this.mainArr.__arr) ev.values = this.mainArr.data.slice();
+      ev.line = ev.line || this.line;
+      ev.idx = this.events.length;
+      this.events.push(ev);
+      if (this.events.length > this.maxEvents) throw rtError('产生的执行步骤过多，可能在算法里出现了死循环，或数据规模太大', this.line);
+    }
+
+    // 初始化全局变量
+    initGlobals(env) {
+      for (const g of this.program.globals) {
+        if (g.size) {
+          const n = toInt(this.evalExpr(g.size, env));
+          env.declare(g.name, { __arr: true, data: new Array(Math.max(0, n)).fill(0), name: g.name });
+        } else {
+          env.declare(g.name, g.init ? numOf(this.evalExpr(g.init, env)) : 0);
+        }
+      }
+    }
+
+    /* ---------- 表达式求值：返回 {v, ref} ---------- */
+    evalExpr(node, env) {
+      this.steps++;
+      if (this.steps > this.maxSteps) throw rtError('执行步数超过上限，可能存在死循环', node.line);
+      this.line = node.line || this.line;
+
+      switch (node.type) {
+        case 'Num': return { v: node.value, ref: null };
+        case 'Str': return { v: { __str: true, s: node.value }, ref: null };
+        case 'Var': {
+          const v = env.get(node.name, node.line);
+          return { v, ref: null };
+        }
+        case 'Index': {
+          const base = this.evalExpr(node.obj, env).v;
+          const idx = toInt(this.evalExpr(node.idx, env).v);
+          this.stats.reads++;
+          const pos = resolveIndex(base, idx);
+          if (pos.index < 0 || pos.index >= pos.arr.data.length) {
+            throw rtError(`数组下标越界：访问了 ${pos.arr.name || '数组'}[${pos.index}]，但数组长度是 ${pos.arr.data.length}`, node.line);
+          }
+          return { v: pos.arr.data[pos.index], ref: { arr: pos.arr, index: pos.index } };
+        }
+        case 'Deref': {
+          const p = this.evalExpr(node.expr, env).v;
+          if (!p || !p.__ptr) throw rtError('对非指针的值使用了 * 解引用', node.line);
+          if (p.idx < 0 || p.idx >= p.arr.data.length) throw rtError('指针解引用越界', node.line);
+          return { v: p.arr.data[p.idx], ref: { arr: p.arr, index: p.idx } };
+        }
+        case 'Addr': {
+          const r = this.evalRef(node.expr, env);
+          if (r.kind !== 'elem') throw rtError('暂不支持对普通变量取地址（请对数组元素取地址，如 &a[i]）', node.line);
+          return { v: { __ptr: true, arr: r.arr, idx: r.index }, ref: null };
+        }
+        case 'Unary': {
+          if (node.op === 'sizeof') return { v: 4, ref: null };
+          const v = numOf(this.evalExpr(node.expr, env).v);
+          if (node.op === '-') return { v: -v, ref: null };
+          if (node.op === '+') return { v: v, ref: null };
+          if (node.op === '!') return { v: v ? 0 : 1, ref: null };
+          if (node.op === '~') return { v: ~toInt(v), ref: null };
+          return { v: 0, ref: null };
+        }
+        case 'Update': {
+          const r = this.evalRef(node.target, env);
+          const old = this.getRef(r);
+          let nv;
+          if (old && old.__ptr) nv = { __ptr: true, arr: old.arr, idx: old.idx + (node.op === '++' ? 1 : -1) };
+          else nv = numOf(old) + (node.op === '++' ? 1 : -1);
+          this.setRef(r, nv, node.line);
+          return { v: node.prefix ? nv : old, ref: null };
+        }
+        case 'Binary': return this.evalBinary(node, env);
+        case 'Assign': {
+          const r = this.evalRef(node.target, env);
+          let val;
+          if (node.op === '=') {
+            val = this.evalExpr(node.value, env).v;
+          } else {
+            const cur = numOf(this.getRef(r));
+            const rhs = numOf(this.evalExpr(node.value, env).v);
+            const op = node.op.slice(0, -1);
+            val = this.binop(op, cur, rhs, node.line);
+          }
+          this.setRef(r, val, node.line);
+          return { v: val, ref: null };
+        }
+        case 'Cond': {
+          const c = numOf(this.evalExpr(node.cond, env).v);
+          return c ? this.evalExpr(node.a, env) : this.evalExpr(node.b, env);
+        }
+        case 'Call': return this.evalCall(node, env);
+        default:
+          throw rtError('不支持的表达式类型：' + node.type, node.line);
+      }
+    }
+
+    evalBinary(node, env) {
+      const op = node.op;
+      if (op === '&&') {
+        const l = numOf(this.evalExpr(node.left, env).v);
+        if (!l) return { v: 0, ref: null };
+        return { v: numOf(this.evalExpr(node.right, env).v) ? 1 : 0, ref: null };
+      }
+      if (op === '||') {
+        const l = numOf(this.evalExpr(node.left, env).v);
+        if (l) return { v: 1, ref: null };
+        return { v: numOf(this.evalExpr(node.right, env).v) ? 1 : 0, ref: null };
+      }
+
+      const L = this.evalExpr(node.left, env);
+      const R = this.evalExpr(node.right, env);
+
+      if (['<', '>', '<=', '>=', '==', '!='].includes(op)) {
+        const lv = numOf(L.v), rv = numOf(R.v);
+        let res;
+        switch (op) {
+          case '<': res = lv < rv; break;
+          case '>': res = lv > rv; break;
+          case '<=': res = lv <= rv; break;
+          case '>=': res = lv >= rv; break;
+          case '==': res = lv === rv; break;
+          default: res = lv !== rv;
+        }
+        // 只记录“参与比较的数组元素”的比较（如 a[j] > a[j+1]）
+        if (this.mainArr) {
+          const li = L.ref && L.ref.arr === this.mainArr ? L.ref.index : null;
+          const ri = R.ref && R.ref.arr === this.mainArr ? R.ref.index : null;
+          if (li !== null || ri !== null) {
+            this.stats.compares++;
+            const lvImg = li !== null ? lv : null;
+            const rvImg = ri !== null ? rv : null;
+            this.pushEvent({ type: 'compare', i: li, j: ri, lv: lvImg, rv: rvImg, op, res: !!res, line: node.line });
+          }
+        }
+        return { v: res ? 1 : 0, ref: null };
+      }
+
+      if (op === '+' || op === '-') {
+        const a = L.v, b = R.v;
+        if (a && a.__ptr && isNum(b)) {
+          const delta = op === '+' ? toInt(b) : -toInt(b);
+          return { v: { __ptr: true, arr: a.arr, idx: a.idx + delta }, ref: null };
+        }
+        if (a && a.__str) return { v: { __str: true, s: a.s + (b && b.__str ? b.s : String(numOf(b))) }, ref: null };
+        return { v: this.binop(op, numOf(a), numOf(b), node.line), ref: null };
+      }
+
+      return { v: this.binop(op, numOf(L.v), numOf(R.v), node.line), ref: null };
+    }
+
+    binop(op, a, b, line) {
+      switch (op) {
+        case '+': return a + b;
+        case '-': return a - b;
+        case '*': return a * b;
+        case '/': {
+          if (b === 0) throw rtError('除以 0 了', line);
+          return Math.trunc(a / b);
+        }
+        case '%': {
+          if (b === 0) throw rtError('对 0 取余', line);
+          return a % b;
+        }
+        case '&': return toInt(a) & toInt(b);
+        case '|': return toInt(a) | toInt(b);
+        case '^': return toInt(a) ^ toInt(b);
+        case '<<': return toInt(a) << toInt(b);
+        case '>>': return toInt(a) >> toInt(b);
+        default: return 0;
+      }
+    }
+
+    getRef(r) {
+      if (r.kind === 'var') return r.env.get(r.name, r.line);
+      return r.arr.data[r.index];
+    }
+
+    setRef(r, val, line) {
+      if (r.kind === 'var') { r.env.set(r.name, val, line); return; }
+      const { arr, index } = r;
+      const oldV = arr.data[index];
+      arr.data[index] = val;
+      if (this.mainArr && arr === this.mainArr && oldV !== val) {
+        this.stats.writes++;
+        this.pushEvent({ type: 'write', i: index, old: oldV, nv: val, line });
+      }
+    }
+
+    evalRef(node, env) {
+      if (node.type === 'Var') {
+        env.get(node.name, node.line); // 校验存在
+        return { kind: 'var', env, name: node.name, line: node.line };
+      }
+      if (node.type === 'Index') {
+        const base = this.evalExpr(node.obj, env).v;
+        const idx = toInt(this.evalExpr(node.idx, env).v);
+        const pos = resolveIndex(base, idx);
+        if (pos.index < 0 || pos.index >= pos.arr.data.length) {
+          throw rtError(`数组下标越界：访问了 ${pos.arr.name || '数组'}[${pos.index}]，但数组长度是 ${pos.arr.data.length}`, node.line);
+        }
+        return { kind: 'elem', arr: pos.arr, index: pos.index, line: node.line };
+      }
+      if (node.type === 'Deref') {
+        const p = this.evalExpr(node.expr, env).v;
+        if (!p || !p.__ptr) throw rtError('对非指针的值使用了 * 解引用', node.line);
+        return { kind: 'elem', arr: p.arr, index: p.idx, line: node.line };
+      }
+      throw rtError('赋值目标不是合法的变量或数组元素', node.line);
+    }
+
+    evalCall(node, env) {
+      if (node.fn.type !== 'Var') throw rtError('只支持按函数名调用函数', node.line);
+      const name = node.fn.name;
+      const args = [];
+      for (const a of node.args) args.push(this.evalExpr(a, env).v);
+
+      // 内置函数
+      if (name === 'printf' || name === 'fprintf') {
+        let fa = args;
+        if (name === 'fprintf' && args.length && args[0] && args[0].__ptr) fa = args.slice(1);
+        const fmt = fa.length && fa[0] && fa[0].__str ? fa[0].s : String(fa.length ? fa[0] : '');
+        const text = formatPrintf(fmt, fa.slice(1));
+        this.out += text;
+        const lines = text.split('\n');
+        for (let k = 0; k < lines.length; k++) {
+          if (lines[k] !== '') this.pushEvent({ type: 'log', text: lines[k], line: node.line });
+        }
+        return { v: 0, ref: null };
+      }
+      if (name === 'putchar') { const ch = String.fromCharCode(toInt(args[0])); this.out += ch; this.pushEvent({ type: 'log', text: ch, line: node.line }); return { v: 0, ref: null }; }
+      if ((name === 'swap' || name === 'Swap') && !this.functions[name]) {
+        // 未定义的 swap(int *a, int *b)
+        if (args.length === 2 && args[0] && args[0].__ptr && args[1] && args[1].__ptr) {
+          const p = args[0], q = args[1];
+          const t = p.arr.data[p.idx];
+          const v2 = q.arr.data[q.idx];
+          p.arr.data[p.idx] = v2;
+          q.arr.data[q.idx] = t;
+          if (this.mainArr && p.arr === this.mainArr && q.arr === this.mainArr) {
+            this.stats.writes += 2; this.stats.swaps++;
+            this.pushEvent({ type: 'swap', i: p.idx, j: q.idx, values: undefined, line: node.line });
+            // 上面 pushEvent 已写入快照
+          }
+          return { v: 0, ref: null };
+        }
+        throw rtError('swap 函数需要两个数组元素指针参数，例如 swap(&a[i], &a[j])', node.line);
+      }
+      if (name === 'abs' || name === 'min' || name === 'max') {
+        const a = numOf(args[0]), b = args.length > 1 ? numOf(args[1]) : 0;
+        if (name === 'abs') return { v: Math.abs(a), ref: null };
+        return { v: name === 'min' ? Math.min(a, b) : Math.max(a, b), ref: null };
+      }
+
+      const fn = this.functions[name];
+      if (!fn) throw rtError(`调用了不存在的函数 '${name}'`, node.line);
+
+      this.depth++;
+      if (this.depth > this.maxDepth) throw rtError('函数递归调用层数过深（可能递归没有正确终止）', node.line);
+
+      const callEnv = new Env(this.globalEnv);
+      for (let k = 0; k < fn.params.length; k++) {
+        const p = fn.params[k];
+        let av = args[k];
+        if (p.isPtr) {
+          if (av && av.__arr) av = { __ptr: true, arr: av, idx: 0 };
+          if (!av || !av.__ptr) throw rtError(`函数 ${name} 的第 ${k + 1} 个参数需要数组或指针`, node.line);
+        } else {
+          av = numOf(av);
+        }
+        callEnv.declare(p.name, av);
+      }
+
+      let retVal = 0;
+      try {
+        this.execBlock(fn.body, callEnv, false);
+      } catch (e) {
+        if (e && e.__control === 'return') retVal = e.value;
+        else { this.depth--; throw e; }
+      }
+      this.depth--;
+      return { v: retVal, ref: null };
+    }
+
+    /* ---------- 语句执行 ---------- */
+    execBlock(node, env, newScope) {
+      const scope = newScope ? new Env(env) : env;
+      for (const st of node.body) this.execStmt(st, scope);
+    }
+
+    execStmt(node, env) {
+      this.steps++;
+      if (this.steps > this.maxSteps) throw rtError('执行步数超过上限，可能存在死循环（请检查循环条件）', node.line);
+      this.line = node.line || this.line;
+
+      switch (node.type) {
+        case 'Block': return this.execBlock(node, env, true);
+        case 'Empty': return;
+        case 'ExprStmt': this.evalExpr(node.expr, env); return;
+        case 'VarDecl': {
+          for (const d of node.decls) {
+            let v;
+            if (d.size) {
+              const n = toInt(this.evalExpr(d.size, env).v);
+              if (n < 0 || n > 20000) throw rtError('数组长度不合理：' + n, d.line);
+              const arr = { __arr: true, data: new Array(n).fill(0), name: d.name };
+              if (d.init && d.init.type === 'InitList') {
+                let k = 0;
+                for (const it of d.init.items) {
+                  if (k >= n) break;
+                  arr.data[k++] = it.type === 'InitList' ? 0 : numOf(this.evalExpr(it, env).v);
+                }
+              }
+              v = arr;
+              // 若入口是 main，把第一个未初始化的数组当作待排序数据
+              if (this.autoFill && !this.mainArr && n >= 2) {
+                for (let k = 0; k < n && k < this.autoFill.length; k++) arr.data[k] = this.autoFill[k];
+                this.mainArr = arr;
+              }
+            } else {
+              v = d.init ? this.evalExpr(d.init, env).v : 0;
+              if (d.init && d.init.type === 'InitList') v = 0;
+            }
+            env.declare(d.name, v);
+            // 函数入口数组已在外部注入的情况不需要处理
+          }
+          return;
+        }
+        case 'If': {
+          const c = numOf(this.evalExpr(node.cond, env).v);
+          if (c) this.execStmt(node.then, env);
+          else if (node.els) this.execStmt(node.els, env);
+          return;
+        }
+        case 'While': {
+          for (;;) {
+            if (!numOf(this.evalExpr(node.cond, env).v)) break;
+            try { this.execStmt(node.body, env); }
+            catch (e) {
+              if (e && e.__control === 'break') break;
+              if (e && e.__control === 'continue') continue;
+              throw e;
+            }
+          }
+          return;
+        }
+        case 'DoWhile': {
+          for (;;) {
+            try { this.execStmt(node.body, env); }
+            catch (e) {
+              if (e && e.__control === 'break') break;
+              if (e && e.__control === 'continue') { /* 继续判断条件 */ }
+              else if (e && e.__control === 'return') throw e;
+              else if (e) throw e;
+            }
+            if (!numOf(this.evalExpr(node.cond, env).v)) break;
+          }
+          return;
+        }
+        case 'For': {
+          const forEnv = new Env(env);
+          if (node.init) {
+            if (node.init.type === 'VarDecl') this.execStmt(node.init, forEnv);
+            else this.evalExpr(node.init.expr, forEnv);
+          }
+          for (;;) {
+            if (node.cond && !numOf(this.evalExpr(node.cond, forEnv).v)) break;
+            try { this.execStmt(node.body, forEnv); }
+            catch (e) {
+              if (e && e.__control === 'break') break;
+              if (e && e.__control === 'return') throw e;
+              if (e && e.__control === 'continue') { /* 跳去更新 */ }
+              else if (e) throw e;
+            }
+            if (node.update) this.evalExpr(node.update, forEnv);
+          }
+          return;
+        }
+        case 'Return': {
+          const v = node.expr ? this.evalExpr(node.expr, env).v : 0;
+          const ctrl = { __control: 'return', value: v };
+          throw ctrl;
+        }
+        case 'Break': throw { __control: 'break' };
+        case 'Continue': throw { __control: 'continue' };
+        default: throw rtError('不支持的语句类型：' + node.type, node.line);
+      }
+    }
+  }
+
+  function formatPrintf(fmt, args) {
+    let out = '', ai = 0;
+    for (let i = 0; i < fmt.length; i++) {
+      const c = fmt[i];
+      if (c === '%') {
+        let j = i + 1;
+        while (j < fmt.length && /[-+ #0-9.]/.test(fmt[j])) j++;
+        while (j < fmt.length && /[lh]/.test(fmt[j])) j++;
+        const conv = fmt[j];
+        if (conv === '%') { out += '%'; i = j; continue; }
+        const a = args[ai++];
+        if (conv === 'd' || conv === 'i' || conv === 'u') out += String(Math.trunc(numOf(a)));
+        else if (conv === 'c') out += String.fromCharCode(toInt(numOf(a)));
+        else if (conv === 's') out += String(a && a.__str ? a.s : a && a.__ptr ? '[' + (a.arr.name || 'array') + '@' + a.idx + ']' : String(a));
+        else if (conv === 'f') out += Number(numOf(a)).toFixed(2);
+        else if (conv === 'x') out += (toInt(numOf(a)) >>> 0).toString(16);
+        else out += String(numOf(a));
+        i = j;
+      } else out += c;
+    }
+    return out;
+  }
+
+  // 合并相邻两次互换写入为一次 swap 事件
+  function mergeSwaps(events) {
+    const out = [];
+    for (let k = 0; k < events.length; k++) {
+      const e = events[k], n = events[k + 1];
+      if (e.type === 'write' && n && n.type === 'write' && e.i !== n.i && e.nv === n.old && n.nv === e.old) {
+        out.push({ type: 'swap', i: e.i, j: n.i, values: n.values, line: e.line, idx: out.length });
+        k++;
+      } else {
+        out.push(e);
+        e.idx = out.length - 1;
+      }
+    }
+    return out;
+  }
+
+  /* ---------------- 对外入口 ---------------- */
+  function analyze(code) {
+    const tokens = tokenize(code);
+    const parser = new Parser(tokens);
+    const program = parser.parseProgram();
+    return program;
+  }
+
+  function pickEntry(program) {
+    const names = program.order;
+    const sortLike = names.filter(n => /sort/i.test(n));
+    // 要求第一个参数是数组/指针的优先
+    for (const n of sortLike) {
+      const f = program.functions[n];
+      if (f.params.length >= 1 && f.params[0].isPtr) return n;
+    }
+    if (sortLike.length) return sortLike[0];
+    for (const n of names) {
+      const f = program.functions[n];
+      if (n !== 'main' && f.params.length >= 1 && f.params[0].isPtr) return n;
+    }
+    return names.includes('main') ? 'main' : (names[0] || null);
+  }
+
+  function entryArgs(fn, n) {
+    if (!fn) return [];
+    const p = fn.params;
+    const nums = [];
+    for (let k = 0; k < p.length; k++) {
+      if (p[k].isPtr) nums.push('arr');
+      else nums.push({ name: (p[k].name || '').toLowerCase(), pos: nums.filter(x => x !== 'arr').length });
+    }
+    // 数字参数按名字提示 + 位置推断
+    const numeric = nums.filter(x => x !== 'arr');
+    numeric.forEach((x, i) => {
+      const nm = x.name;
+      if (/^(low|l|lo|left|start|begin|first|head|from)$/.test(nm)) x.val = 0;
+      else if (/^(high|h|hi|right|end|last|tail|to)$/.test(nm)) x.val = n - 1;
+      else if (/^(n|len|size|count|length|num|total)$/.test(nm)) x.val = n;
+      else if (numeric.length === 1) x.val = n;
+      else if (numeric.length === 2 && i === 0) x.val = 0;
+      else if (numeric.length === 2 && i === 1) x.val = n - 1;
+      else x.val = n;
+    });
+    return nums.map(x => x === 'arr' ? 'arr' : x.val);
+  }
+
+  /**
+   * 执行一段排序代码
+   * @param {string} code C 源码
+   * @param {string} entryName 入口函数，空则自动识别
+   * @param {number[]} values 初始数据
+   */
+  function runSort(code, entryName, values) {
+    const result = { ok: false, events: [], stats: null, error: null, out: '', entry: null, functions: [] };
+    let program;
+    try {
+      program = analyze(code);
+    } catch (e) {
+      result.error = { type: e.isSyntax ? 'syntax' : 'unknown', message: e.userMessage || e.message, line: e.sourceLine || 0 };
+      return result;
+    }
+    result.functions = program.order.slice();
+    const entry = entryName || pickEntry(program);
+    result.entry = entry;
+
+    if (!entry || !program.functions[entry]) {
+      result.error = { type: 'entry', message: '没有找到可执行的排序函数，请在下拉框中选择入口函数', line: 0 };
+      return result;
+    }
+
+    const fn = program.functions[entry];
+    const interp = new Interp(program, { maxSteps: 4000000, maxEvents: 60000 });
+    const n = values.length;
+    const arr = { __arr: true, data: values.slice(), name: 'a' };
+
+    if (entry === 'main') {
+      interp.autoFill = values.slice();
+    } else {
+      interp.mainArr = arr;
+    }
+
+    const globalEnv = new Env(null);
+    interp.globalEnv = globalEnv;
+    interp.initGlobals(globalEnv);
+    globalEnv.declare('__vals__', arr);
+
+    let argsVals = [];
+    if (entry === 'main') {
+      argsVals = [];
+    } else {
+      const spec = entryArgs(fn, n);
+      argsVals = spec.map(x => (x === 'arr' ? arr : x));
+    }
+
+    try {
+      const callEnv = new Env(globalEnv);
+      if (entry === 'main') {
+        // main 不需要参数
+      } else {
+        for (let k = 0; k < fn.params.length; k++) {
+          const p = fn.params[k];
+          let av = argsVals[k];
+          if (p.isPtr) {
+            if (av && av.__arr) av = { __ptr: true, arr: av, idx: 0 };
+            if (!av || !av.__ptr) av = { __ptr: true, arr, idx: 0 };
+          } else av = numOf(av);
+          callEnv.declare(p.name, av);
+        }
+      }
+      try {
+        interp.execBlock(fn.body, callEnv, false);
+      } catch (e) {
+        if (!(e && e.__control === 'return')) throw e;
+      }
+    } catch (e) {
+      if (e && e.__control) {
+        // 顶层 return 正常结束
+      } else {
+        result.error = {
+          type: e.isRuntime ? 'runtime' : 'unknown',
+          message: e.userMessage || e.message || String(e),
+          line: e.sourceLine || interp.line || 0
+        };
+        result.events = mergeSwaps(interp.events);
+        result.stats = Object.assign({}, interp.stats);
+        result.out = interp.out;
+        return result;
+      }
+    }
+
+    const events = mergeSwaps(interp.events);
+    result.ok = true;
+    result.events = events;
+    result.stats = Object.assign({}, interp.stats);
+    result.stats.swaps = events.filter(e => e.type === 'swap').length;
+    result.stats.steps = interp.steps;
+    result.out = interp.out;
+    result.finalValues = interp.mainArr ? interp.mainArr.data.slice() : null;
+    result.n = n;
+    return result;
+  }
+
+  const API = { tokenize, analyze, runSort, pickEntry, mergeSwaps, formatPrintf };
+  if (typeof module !== 'undefined' && module.exports) module.exports = API;
+  root.MiniC = API;
+})(typeof globalThis !== 'undefined' ? globalThis : this);
+
+</script>
+
+<!-- =========================================================
+     应用层
+     ========================================================= -->
+<script>
+(function () {
+  'use strict';
+
+  /* ================= 预设算法 ================= */
+  const PRESETS = [
+    {
+      id: 'bubble', name: '冒泡排序', tag: 'O(n²)',
+      code: `#include <stdio.h>
+
+/* 冒泡排序：相邻元素两两比较，大的往后冒 */
+void bubbleSort(int a[], int n) {
+    int i, j, tmp;
+    for (i = 0; i < n - 1; i++) {
+        int swapped = 0;          /* 本轮是否发生过交换 */
+        for (j = 0; j < n - 1 - i; j++) {
+            if (a[j] > a[j + 1]) {
+                tmp = a[j];
+                a[j] = a[j + 1];
+                a[j + 1] = tmp;
+                swapped = 1;
+            }
+        }
+        if (!swapped) break;      /* 已经有序，提前结束 */
+    }
+}
+`
+    },
+    {
+      id: 'selection', name: '选择排序', tag: 'O(n²)',
+      code: `/* 选择排序：每轮选出最小的元素，放到未排序区的最前面 */
+void selectionSort(int a[], int n) {
+    int i, j, minIdx, tmp;
+    for (i = 0; i < n - 1; i++) {
+        minIdx = i;
+        for (j = i + 1; j < n; j++) {
+            if (a[j] < a[minIdx]) {
+                minIdx = j;
+            }
+        }
+        if (minIdx != i) {
+            tmp = a[i];
+            a[i] = a[minIdx];
+            a[minIdx] = tmp;
+        }
+    }
+}
+`
+    },
+    {
+      id: 'insertion', name: '插入排序', tag: 'O(n²)',
+      code: `/* 插入排序：把当前元素插到前面已排序区的正确位置 */
+void insertionSort(int a[], int n) {
+    int i, j, key;
+    for (i = 1; i < n; i++) {
+        key = a[i];
+        j = i - 1;
+        while (j >= 0 && a[j] > key) {
+            a[j + 1] = a[j];      /* 比 key 大的元素整体后移 */
+            j--;
+        }
+        a[j + 1] = key;
+    }
+}
+`
+    },
+    {
+      id: 'quick', name: '快速排序', tag: 'O(n log n)',
+      code: `/* 快速排序（Hoare 双指针）：以中间元素为基准，左右向中间夹逼 */
+void quickSort(int a[], int low, int high) {
+    if (low >= high) return;
+
+    int i = low, j = high;
+    int pivot = a[(low + high) / 2];
+
+    while (i <= j) {
+        while (a[i] < pivot) i++;
+        while (a[j] > pivot) j--;
+        if (i <= j) {
+            int t = a[i];
+            a[i] = a[j];
+            a[j] = t;
+            i++;
+            j--;
+        }
+    }
+    quickSort(a, low, j);         /* 递归左半段 */
+    quickSort(a, i, high);        /* 递归右半段 */
+}
+`
+    },
+    {
+      id: 'merge', name: '归并排序', tag: 'O(n log n)',
+      code: `/* 归并排序：先分治排序，再把两段有序序列合并 */
+void merge(int a[], int l, int m, int r) {
+    int b[200];
+    int i = l, j = m + 1, k = 0;
+    while (i <= m && j <= r) {
+        if (a[i] <= a[j]) b[k++] = a[i++];
+        else               b[k++] = a[j++];
+    }
+    while (i <= m) b[k++] = a[i++];
+    while (j <= r) b[k++] = a[j++];
+    for (i = 0; i < k; i++) a[l + i] = b[i];   /* 写回原数组 */
+}
+
+void mergeSort(int a[], int l, int r) {
+    if (l >= r) return;
+    int m = (l + r) / 2;
+    mergeSort(a, l, m);
+    mergeSort(a, m + 1, r);
+    merge(a, l, m, r);
+}
+`
+    },
+    {
+      id: 'shell', name: '希尔排序', tag: 'O(n^1.3)',
+      code: `/* 希尔排序：按增量分组做插入排序，增量逐步减半 */
+void shellSort(int a[], int n) {
+    int gap, i, j, tmp;
+    for (gap = n / 2; gap > 0; gap /= 2) {
+        for (i = gap; i < n; i++) {
+            tmp = a[i];
+            j = i;
+            while (j >= gap && a[j - gap] > tmp) {
+                a[j] = a[j - gap];
+                j -= gap;
+            }
+            a[j] = tmp;
+        }
+    }
+}
+`
+  },
+    {
+      id: 'heap', name: '堆排序', tag: 'O(n log n)',
+      code: `/* 堆排序：先建大顶堆，再反复把堆顶换到末尾并调整 */
+void heapify(int a[], int n, int i) {
+    int largest = i;
+    int l = 2 * i + 1, r = 2 * i + 2, t;
+    if (l < n && a[l] > a[largest]) largest = l;
+    if (r < n && a[r] > a[largest]) largest = r;
+    if (largest != i) {
+        t = a[i];
+        a[i] = a[largest];
+        a[largest] = t;
+        heapify(a, n, largest);
+    }
+}
+
+void heapSort(int a[], int n) {
+    for (int i = n / 2 - 1; i >= 0; i--) heapify(a, n, i);
+    for (int i = n - 1; i > 0; i--) {
+        int t = a[0];
+        a[0] = a[i];
+        a[i] = t;
+        heapify(a, i, 0);
+    }
+}
+`
+    },
+    {
+      id: 'cocktail', name: '鸡尾酒排序', tag: 'O(n²)',
+      code: `/* 鸡尾酒排序：双向冒泡，一轮从左往右、一轮从右往左 */
+void cocktailSort(int a[], int n) {
+    int left = 0, right = n - 1, i, tmp, swapped = 1;
+    while (swapped) {
+        swapped = 0;
+        for (i = left; i < right; i++) {
+            if (a[i] > a[i + 1]) {
+                tmp = a[i]; a[i] = a[i + 1]; a[i + 1] = tmp;
+                swapped = 1;
+            }
+        }
+        right--;
+        if (!swapped) break;
+        swapped = 0;
+        for (i = right; i > left; i--) {
+            if (a[i - 1] > a[i]) {
+                tmp = a[i - 1]; a[i - 1] = a[i]; a[i] = tmp;
+                swapped = 1;
+            }
+        }
+        left++;
+    }
+}
+`
+    }
+  ];
+
+  /* ================= DOM ================= */
+  const $ = (id) => document.getElementById(id);
+  const codeArea = $('codeArea');
+  const codeView = $('codeView');
+  const codeWrap = $('codeWrap');
+  const gutter = $('gutter');
+  const codeScroll = $('codeScroll');
+  const refGutter = $('refGutter');
+  const refView = $('refView');
+  const refScroll = $('refScroll');
+  const presetSelect = $('presetSelect');
+  const entrySelect = $('entrySelect');
+  const parseHint = $('parseHint');
+  const canvas = $('stage');
+  const stageWrap = $('stageWrap');
+  const statusText = $('statusText');
+  const dotEl = $('dot');
+  const stCmp = $('stCmp'), stSwp = $('stSwp'), stWri = $('stWri'), stStep = $('stStep');
+  const progress = $('progress');
+  const stepLabel = $('stepLabel');
+  const playBtn = $('playBtn');
+  const speedRange = $('speedRange');
+  const speedVal = $('speedVal');
+  const sizeRange = $('sizeRange');
+  const sizeVal = $('sizeVal');
+  const completeBadge = $('completeBadge');
+  const alertBox = $('alertBox');
+  const alertTitle = $('alertTitle');
+  const alertMsg = $('alertMsg');
+  const logBox = $('logBox');
+  const logText = $('logText');
+  const logToggle = $('logToggle');
+  const customPop = $('customPop');
+  const customInput = $('customInput');
+  const pillText = $('pillText');
+  const pillDot = $('pillDot');
+
+  /* ================= 状态 ================= */
+  const state = {
+    code: '',
+    values: [],
+    initValues: [],
+    events: [],
+    cum: [],
+    cursor: 0,        // 已执行事件数
+    t: 0,             // 当前事件动画进度
+    playing: false,
+    speed: 8,
+    result: null,
+    error: null,
+    log: '',
+    dirty: true,
+    mode: 'edit',
+    entry: '',
+    fnList: [],
+    maxValue: 1
+  };
+
+  let lastTs = 0;
+
+  /* ================= 工具 ================= */
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+  const randInt = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
+
+  function genValues(n) {
+    const vals = [];
+    for (let i = 0; i < n; i++) vals.push(randInt(8, 100));
+    return vals;
+  }
+
+  function isSorted(arr) {
+    for (let i = 1; i < arr.length; i++) if (arr[i - 1] > arr[i]) return false;
+    return true;
+  }
+
+  /* ================= 代码高亮 ================= */
+  const HL_KEY = new Set(['if', 'else', 'for', 'while', 'do', 'switch', 'case', 'default', 'break', 'continue', 'return', 'goto', 'sizeof']);
+  const HL_TYPE = new Set(['int', 'char', 'short', 'long', 'float', 'double', 'void', 'unsigned', 'signed', 'const', 'static', 'struct', 'bool']);
+
+  function esc(s) {
+    return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  }
+
+  function hlLine(line, st) {
+    let out = '', i = 0;
+    while (i < line.length) {
+      if (st.block) {
+        const end = line.indexOf('*/', i);
+        if (end < 0) { out += '<span class="tk-com">' + esc(line.slice(i)) + '</span>'; return out; }
+        out += '<span class="tk-com">' + esc(line.slice(i, end + 2)) + '</span>';
+        i = end + 2; st.block = false; continue;
+      }
+      const c = line[i];
+      if (c === '/' && line[i + 1] === '/') { out += '<span class="tk-com">' + esc(line.slice(i)) + '</span>'; return out; }
+      if (c === '/' && line[i + 1] === '*') {
+        const end = line.indexOf('*/', i + 2);
+        if (end < 0) { out += '<span class="tk-com">' + esc(line.slice(i)) + '</span>'; st.block = true; return out; }
+        out += '<span class="tk-com">' + esc(line.slice(i, end + 2)) + '</span>';
+        i = end + 2; continue;
+      }
+      if (c === '"' || c === "'") {
+        const q = c; let j = i + 1;
+        while (j < line.length && line[j] !== q) { if (line[j] === '\\') j++; j++; }
+        out += '<span class="tk-str">' + esc(line.slice(i, Math.min(j + 1, line.length))) + '</span>';
+        i = j + 1; continue;
+      }
+      if (/[0-9]/.test(c)) {
+        let j = i;
+        while (j < line.length && /[0-9a-fA-FxX.]/.test(line[j])) j++;
+        out += '<span class="tk-num">' + esc(line.slice(i, j)) + '</span>';
+        i = j; continue;
+      }
+      if (/[A-Za-z_]/.test(c)) {
+        let j = i;
+        while (j < line.length && /[A-Za-z0-9_]/.test(line[j])) j++;
+        const w = line.slice(i, j);
+        let cls = '';
+        if (HL_KEY.has(w)) cls = 'tk-key';
+        else if (HL_TYPE.has(w)) cls = 'tk-type';
+        else {
+          let k = j;
+          while (k < line.length && line[k] === ' ') k++;
+          if (line[k] === '(') cls = 'tk-fn';
+        }
+        out += cls ? '<span class="' + cls + '">' + esc(w) + '</span>' : esc(w);
+        i = j; continue;
+      }
+      out += esc(c);
+      i++;
+    }
+    return out;
+  }
+
+  function renderCodeView() {
+    const lines = state.code.split('\n');
+    const st = { block: false };
+    let html = '';
+    for (let i = 0; i < lines.length; i++) {
+      const raw = lines[i];
+      const body = /^\s*#/.test(raw) ? '<span class="tk-pre">' + esc(raw) + '</span>' : hlLine(raw, st);
+      html += '<span class="ln" data-line="' + (i + 1) + '">' + (body || ' ') + '</span>';
+    }
+    codeView.innerHTML = html;
+    renderGutter(lines.length);
+  }
+
+  function renderGutter(count) {
+    let html = '';
+    for (let i = 1; i <= count; i++) html += '<div data-n="' + i + '">' + i + '</div>';
+    gutter.innerHTML = html;
+  }
+
+  /* ---- 参考代码区（只读示例库，独立于「我的代码」） ---- */
+  function renderRef() {
+    const p = PRESETS.find(x => x.id === presetSelect.value) || PRESETS[0];
+    const lines = p.code.split('\n');
+    const st = { block: false };
+    let html = '', g = '';
+    for (let i = 0; i < lines.length; i++) {
+      const raw = lines[i];
+      const body = /^\s*#/.test(raw) ? '<span class="tk-pre">' + esc(raw) + '</span>' : hlLine(raw, st);
+      html += '<span class="ln" data-line="' + (i + 1) + '">' + (body || ' ') + '</span>';
+      g += '<div data-n="' + (i + 1) + '">' + (i + 1) + '</div>';
+    }
+    refView.innerHTML = html;
+    refGutter.innerHTML = g;
+    refView.scrollTop = 0;
+    refGutter.scrollTop = 0;
+  }
+
+  /* 把参考算法装进「我的代码」 */
+  function loadRefIntoEditor() {
+    const p = PRESETS.find(x => x.id === presetSelect.value) || PRESETS[0];
+    const cur = (codeArea.value || '').trim();
+    const same = cur === p.code.trim();
+    const isPreset = PRESETS.some(x => x.code.trim() === cur);
+    if (cur && !same && !isPreset) {
+      const ok = window.confirm('「我的代码」里有一段不是示例库的代码，导入参考示例会把它覆盖掉。\n\n确定覆盖？取消则保留你的代码。');
+      if (!ok) {
+        statusText.textContent = '已取消 · 你的代码没有被修改';
+        return false;
+      }
+    }
+    codeArea.value = p.code;
+    state.code = p.code;
+    saveMine();
+    renderGutter(state.code.split('\n').length);
+    renderCodeView();
+    parseNow();
+    setMode('view');
+    resetPlayback();
+    statusText.textContent = '已把「' + p.name + '」放进我的代码 · 点「运行」开始';
+    return true;
+  }
+
+  /* 「我的代码」持久化：刷新不丢 */
+  const MINE_KEY = 'sortlab.mine.code';
+  function saveMine() {
+    try { localStorage.setItem(MINE_KEY, codeArea.value); } catch (e) { }
+  }
+  function loadMine() {
+    try { return localStorage.getItem(MINE_KEY) || ''; } catch (e) { return ''; }
+  }
+
+  let lastHL = -1;
+  function highlightLine(n) {
+    if (n === lastHL) return;
+    lastHL = n;
+    const prev = codeView.querySelector('.ln.hl');
+    if (prev) prev.classList.remove('hl');
+    const cur = codeView.querySelector('.ln[data-line="' + n + '"]');
+    if (cur) {
+      cur.classList.add('hl');
+      const top = cur.offsetTop;
+      const viewTop = codeView.scrollTop;
+      const viewH = codeView.clientHeight;
+      if (top < viewTop + 24 || top + 20 > viewTop + viewH - 24) {
+        codeView.scrollTop = Math.max(0, top - viewH / 2);
+        syncGutter(codeView);
+      }
+    }
+    gutter.querySelectorAll('div').forEach(d => d.classList.toggle('hl', +d.dataset.n === n));
+    const g = gutter.querySelector('div.hl');
+    if (g) gutter.scrollTop = Math.max(0, g.offsetTop - gutter.clientHeight / 2);
+  }
+
+  function syncGutter(scroller) {
+    gutter.scrollTop = scroller.scrollTop;
+  }
+
+  /* ================= 解析 & 运行 ================= */
+  let parseTimer = null;
+
+  function parseNow() {
+    const code = codeArea.value;
+    state.code = code;
+    if (!code.trim()) {
+      parseHint.textContent = '等待输入代码';
+      parseHint.className = 'hint';
+      return;
+    }
+    let program;
+    try {
+      program = MiniC.analyze(code);
+    } catch (e) {
+      parseHint.textContent = (e.isSyntax ? '语法错误 · 第 ' : '解析失败 · 第 ') + (e.sourceLine || '?') + ' 行：' + (e.userMessage || e.message);
+      parseHint.className = 'hint err';
+      return;
+    }
+    const names = program.order;
+    state.fnList = names;
+    const prevEntry = entrySelect.value;
+    entrySelect.innerHTML = names.map(nm => {
+      const f = program.functions[nm];
+      const ps = f.params.map(p => p.isPtr ? (p.name + '[]') : 'int ' + p.name).join(', ');
+      return '<option value="' + esc(nm) + '">' + esc(nm + '(' + ps + ')') + '</option>';
+    }).join('');
+    const auto = MiniC.pickEntry(program);
+    if (names.includes(prevEntry)) entrySelect.value = prevEntry;
+    else if (auto) entrySelect.value = auto;
+    state.entry = entrySelect.value;
+    parseHint.textContent = names.length + ' 个函数 · ' + (state.entry || '无');
+    parseHint.className = 'hint ok';
+  }
+
+  function scheduleParse() {
+    clearTimeout(parseTimer);
+    parseTimer = setTimeout(parseNow, 450);
+  }
+
+
+  /* ===== 后端执行（失败则退回内嵌解释器） ===== */
+  let backendOK = null;
+  async function runBackend(code, entry, values) {
+    try {
+      const r = await fetch('/api/run', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ code: code, entry: entry, values: values })
+      });
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      const d = await r.json();
+      if (backendOK !== true) { backendOK = true; setPill('Python 解释器 · 已连接', 'var(--write)'); }
+      return {
+        ok: d.ok, entry: d.entry, functions: d.functions || [], events: d.events || [],
+        stats: d.stats, error: d.error, out: d.out || '',
+        finalValues: d.final_values, n: d.n
+      };
+    } catch (e) {
+      if (backendOK !== false) { backendOK = false; setPill('内置 JS 解释器 · 离线模式', 'var(--cmp)'); }
+      return MiniC.runSort(code, entry, values.slice());
+    }
+  }
+  function setPill(text, color) {
+    pillText.textContent = text;
+    if (color) pillDot.style.background = color;
+  }
+
+  function showAlert(title, msg) {
+    alertTitle.textContent = title;
+    alertMsg.textContent = msg;
+    alertBox.classList.add('show');
+  }
+  function hideAlert() { alertBox.classList.remove('show'); }
+
+  async function runVisualization() {
+    hideAlert();
+    completeBadge.classList.remove('show');
+    state.code = codeArea.value;
+    parseNow();
+    if (!state.code.trim()) { showAlert('还没有代码', '请先在左侧粘贴或选择一段 C 语言排序代码。'); return; }
+
+    let program;
+    try { program = MiniC.analyze(state.code); }
+    catch (e) {
+      showAlert('代码无法解析 · 第 ' + (e.sourceLine || '?') + ' 行', (e.userMessage || e.message) + '\n\n请检查这一行附近是否缺少分号、括号或关键字。');
+      pillText.textContent = '解析失败';
+      pillDot.style.background = 'var(--swap)';
+      return;
+    }
+    const entry = entrySelect.value || MiniC.pickEntry(program);
+    if (!entry) { showAlert('没有可运行的函数', '代码里没有找到函数，请检查是否完整粘贴。'); return; }
+
+    const n = state.values.length;
+    if (n < 2) { showAlert('数据太少', '至少需要 2 个元素。'); return; }
+
+    const res = await runBackend(state.code, entry, state.values);
+
+    if (res.error && !res.events.length) {
+      showAlert(res.error.type === 'runtime' ? '运行出错 · 第 ' + res.error.line + ' 行' : '无法运行',
+        res.error.message + (res.error.line ? '\n\n出错位置在代码第 ' + res.error.line + ' 行。' : ''));
+      pillText.textContent = '运行出错';
+      pillDot.style.background = 'var(--swap)';
+      return;
+    }
+
+    if (res.error) {
+      // 中途出错：保留已执行的过程
+      state.error = res.error;
+      state.result = res;
+      state.events = res.events || [];
+      state.initValues = state.values.slice();
+      buildCum();
+      state.cursor = 0; state.t = 0; state.playing = false;
+      state.log = ''; logText.textContent = '';
+      drawStage(); updateHud();
+      showAlert('算法在第 ' + res.error.line + ' 行中断', res.error.message +
+        '\n\n已生成前 ' + state.events.length + ' 步的执行过程，可拖动进度条查看出错前的行为。');
+      return;
+    }
+
+    state.error = null;
+    state.result = res;
+    state.initValues = state.values.slice();
+    state.events = res.events;
+    state.log = '';
+    logText.textContent = '';
+    buildCum();
+    state.cursor = 0;
+    state.t = 0;
+    state.playing = true;
+    state.dirty = true;
+    pillText.textContent = '运行中 · ' + entry;
+    pillDot.style.background = 'var(--write)';
+    setMode('view');
+    renderCodeView();
+    highlightLine(1);
+    updateHud();
+  }
+
+  function buildCum() {
+    const ev = state.events;
+    const cum = new Array(ev.length + 1);
+    cum[0] = { c: 0, s: 0, w: 0, step: 0 };
+    for (let i = 0; i < ev.length; i++) {
+      const e = ev[i], p = cum[i];
+      cum[i + 1] = {
+        c: p.c + (e.type === 'compare' ? 1 : 0),
+        s: p.s + (e.type === 'swap' ? 1 : 0),
+        w: p.w + (e.type === 'write' ? 1 : 0),
+        step: p.step + 1
+      };
+    }
+    state.cum = cum;
+    progress.max = ev.length;
+  }
+
+  /* ================= 播放引擎 ================= */
+  function eventDuration(ev) {
+    const base = 1000 / state.speed;
+    if (!ev) return base;
+    if (ev.type === 'log') return Math.min(base * 0.35, 60);
+    if (ev.type === 'compare') return base * 0.85;
+    if (ev.type === 'swap') return base * 1.35;
+    return base * 1.05;
+  }
+
+  function advance(dt) {
+    if (state.cursor >= state.events.length) {
+      state.playing = false;
+      return;
+    }
+    const ev = state.events[state.cursor];
+    const dur = eventDuration(ev);
+    state.t += dt / dur;
+    if (state.t >= 1) {
+      onEventDone(ev);
+      state.cursor++;
+      state.t = 0;
+      if (state.cursor >= state.events.length) {
+        state.playing = false;
+        onFinished();
+      }
+    }
+  }
+
+  function onEventDone(ev) {
+    if (ev.type === 'log') {
+      state.log += ev.text + '\n';
+      if (state.log.length > 8000) state.log = state.log.slice(-6000);
+      updateLog();
+    }
+  }
+
+  function onFinished() {
+    const last = state.events.length ? state.events[state.events.length - 1].values : state.initValues;
+    const ok = isSorted(last);
+    if (ok) {
+      completeBadge.classList.add('show');
+      setTimeout(() => completeBadge.classList.remove('show'), 2600);
+    }
+    state.dirty = true;
+    updateHud();
+  }
+
+  function updateLog() {
+    if (!state.log.trim()) return;
+    logText.textContent = state.log.trim().split('\n').slice(-40).join('\n');
+    logBox.scrollTop = logBox.scrollHeight;
+  }
+
+  /* ================= HUD ================= */
+  function valuesAt(k) {
+    if (!state.events.length) return state.initValues;
+    if (k <= 0) return state.initValues;
+    return state.events[Math.min(k, state.events.length) - 1].values || state.initValues;
+  }
+
+  function updateHud() {
+    const i = state.cursor;
+    const len = state.events.length;
+    const ev = i < len ? state.events[i] : null;
+    const c = state.cum[i] || { c: 0, s: 0, w: 0, step: 0 };
+    stCmp.textContent = c.c;
+    stSwp.textContent = c.s;
+    stWri.textContent = c.w;
+    stStep.textContent = c.step;
+    progress.value = i;
+    stepLabel.textContent = i + ' / ' + len;
+
+    dotEl.className = 'dot';
+    if (i >= len && len > 0) {
+      dotEl.classList.add(isSorted(valuesAt(len)) ? 'done' : 'swp');
+    } else if (ev) {
+      dotEl.classList.add(ev.type === 'compare' ? 'cmp' : ev.type === 'swap' ? 'swp' : 'wri');
+    }
+
+    playBtn.textContent = state.playing ? '❚❚' : '▶';
+    playBtn.classList.toggle('on', state.playing);
+
+    if (!len) {
+      statusText.textContent = state.error ? state.error.message : '准备就绪 · 点击「运行可视化」开始';
+      highlightLine(1);
+      return;
+    }
+    if (i >= len) {
+      const last = valuesAt(len);
+      const ok = isSorted(last);
+      const result = ok ? '排序完成 ✓' : '已执行完毕，但数组仍未完全有序，检查一下算法逻辑';
+      statusText.textContent = result + ' · 比较 ' + c.c + ' 次，交换 ' + c.s + ' 次，写入 ' + c.w + ' 次';
+      if (ev) highlightLine(ev.line || 1);
+      return;
+    }
+    statusText.textContent = describeEvent(ev);
+    highlightLine(ev.line || 1);
+  }
+
+  function describeEvent(ev) {
+    const idx = (n) => 'a[' + n + ']';
+    if (ev.type === 'compare') {
+      if (ev.i !== null && ev.j !== null) {
+        if (ev.i === ev.j) return '比较 a[' + ev.i + '] 与 a[' + ev.j + '] 自身 · 值 ' + ev.lv;
+        return '比较 ' + idx(ev.i) + ' 与 ' + idx(ev.j) + '：' + ev.lv + ' ' + opText(ev.op) + ' ' + ev.rv + ' → ' + (ev.res ? '成立' : '不成立');
+      }
+      if (ev.i !== null) return '比较 ' + idx(ev.i) + ' 与基准值：' + ev.lv + ' ' + opText(ev.op) + ' ' + ev.rv + ' → ' + (ev.res ? '成立' : '不成立');
+      return '比较 ' + idx(ev.j) + ' 与基准值：' + ev.lv + ' ' + opText(ev.op) + ' ' + ev.rv + ' → ' + (ev.res ? '成立' : '不成立');
+    }
+    if (ev.type === 'swap') return '交换 ' + idx(ev.i) + ' ⇄ ' + idx(ev.j) + '：两元素互换位置';
+    if (ev.type === 'write') return '写入 ' + idx(ev.i) + ' = ' + ev.nv + '（原值 ' + ev.old + '）';
+    if (ev.type === 'log') return 'printf 输出：' + ev.text;
+    return '';
+  }
+  function opText(op) {
+    return { '>': '>', '<': '<', '>=': '≥', '<=': '≤', '==': '=', '!=': '≠' }[op] || op;
+  }
+
+  /* ================= Canvas 渲染 ================= */
+  function roundRect(g, x, y, w, h, r) {
+    r = Math.min(r, Math.abs(w) / 2, Math.abs(h) / 2);
+    if (r <= 0) { g.rect(x, y, w, h); return; }
+    g.beginPath();
+    g.moveTo(x + r, y);
+    g.arcTo(x + w, y, x + w, y + h, r);
+    g.arcTo(x + w, y + h, x, y + h, r);
+    g.arcTo(x, y + h, x, y, r);
+    g.arcTo(x, y, x + w, y, r);
+    g.closePath();
+  }
+
+  const BAR_COLORS = {
+    normal: ['#93a7ff', '#4d63dd'],
+    compare: ['#ffe89a', '#f0a21a'],
+    swap: ['#ffb7c4', '#ef3f63'],
+    write: ['#a4f7d6', '#0fa87a'],
+    done: ['#a7f3bd', '#16a34a'],
+    dim: ['#3f4c72', '#2b3352']
+  };
+
+  function paintBar(g, x, y, w, h, kind, glow) {
+    const cols = BAR_COLORS[kind] || BAR_COLORS.normal;
+    const grd = g.createLinearGradient(0, y, 0, y + h);
+    grd.addColorStop(0, cols[0]);
+    grd.addColorStop(1, cols[1]);
+    g.save();
+    if (glow) {
+      g.shadowColor = kind === 'compare' ? 'rgba(251,191,36,.65)' :
+        kind === 'swap' ? 'rgba(251,113,133,.65)' :
+          kind === 'write' ? 'rgba(52,211,153,.6)' : 'rgba(99,120,255,.35)';
+      g.shadowBlur = 18;
+      g.shadowOffsetY = 2;
+    }
+    g.fillStyle = grd;
+    roundRect(g, x, y, w, h, Math.min(7, w / 2.4));
+    g.fill();
+    g.restore();
+    // 顶部高光
+    g.save();
+    g.globalAlpha = .32;
+    g.fillStyle = '#ffffff';
+    roundRect(g, x + Math.max(1, w * .12), y + 2, Math.max(1, w * .76), Math.max(2, Math.min(h * .12, 8)), 3);
+    g.fill();
+    g.restore();
+  }
+
+  function drawStage() {
+    if (!canvas) return;
+    const W = stageWrap.clientWidth, H = stageWrap.clientHeight;
+    if (W < 20 || H < 20) return;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    if (canvas.width !== Math.round(W * dpr) || canvas.height !== Math.round(H * dpr)) {
+      canvas.width = Math.round(W * dpr);
+      canvas.height = Math.round(H * dpr);
+    }
+    const g = canvas.getContext('2d');
+    g.setTransform(dpr, 0, 0, dpr, 0, 0);
+    g.clearRect(0, 0, W, H);
+
+    const n = state.values.length;
+    if (!n) return;
+
+    const len = state.events.length;
+    const i = Math.min(state.cursor, len);
+    const ev = i < len ? state.events[i] : null;
+    const fromV = valuesAt(i);
+    const toV = len ? valuesAt(i + 1) : state.values;
+    let p = 1;
+    if (i < len) p = state.t;
+    const ease = p < .5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2;
+
+    const padL = Math.round(W * 0.055), padR = Math.round(W * 0.055), padT = 86, padB = 58;
+    const availW = W - padL - padR;
+    const gap = n <= 18 ? 8 : n <= 30 ? 6 : n <= 44 ? 4 : 2;
+    const barW = Math.max(2, (availW - gap * (n - 1)) / n);
+    const step = barW + gap;
+    const baseY = H - padB;
+    const chartH = Math.max(40, baseY - padT);
+    const hMax = Math.max(20, chartH - 16);
+    const maxV = Math.max(...state.values, 1);
+
+    // 基线
+    g.strokeStyle = 'rgba(255,255,255,.12)';
+    g.lineWidth = 1;
+    g.beginPath();
+    g.moveTo(padL - 6, baseY + .5);
+    g.lineTo(W - padR + 6, baseY + .5);
+    g.stroke();
+
+    const isSwap = ev && ev.type === 'swap';
+    const done = i >= len && len > 0 && isSorted(valuesAt(len));
+    const hiA = ev && (ev.type === 'compare' || ev.type === 'swap') ? ev.i : -1;
+    const hiB = ev && ev.type === 'compare' ? ev.j : (ev && ev.type === 'swap' ? ev.j : -1);
+    const hiW = ev && ev.type === 'write' ? ev.i : -1;
+
+    const drawOne = (idx, kind, glow, extraX, hOverride, yOff) => {
+      let v = hOverride !== null && hOverride !== undefined ? hOverride : toV[idx];
+      if (kind !== 'swap' && kind !== 'dim') {
+        v = fromV[idx] + (toV[idx] - fromV[idx]) * ease;
+      }
+      const h = Math.max(5, (v / maxV) * hMax);
+      const x = padL + idx * step + (extraX || 0);
+      let y = baseY - h + (yOff || 0);
+      if (y < padT + 2) y = padT + 2;
+      paintBar(g, x, y, barW, h, kind, glow);
+      if (n <= 34) {
+        const above = y > 34;
+        g.fillStyle = above ? 'rgba(232,240,255,.9)' : 'rgba(8,14,28,.82)';
+        g.font = '600 11px "Noto Sans SC", system-ui, sans-serif';
+        g.textAlign = 'center';
+        g.fillText(String(Math.round(v)), x + barW / 2, above ? y - 7 : y + 15);
+      }
+      if (n <= 34) {
+        g.fillStyle = 'rgba(120,140,175,.85)';
+        g.font = '9.5px ui-monospace, monospace';
+        g.textAlign = 'center';
+        g.fillText(idx, x + barW / 2, baseY + 14);
+      }
+    };
+
+    // 普通柱
+    for (let k = 0; k < n; k++) {
+      if (isSwap && (k === hiA || k === hiB)) continue;
+      let kind = 'normal', glow = false;
+      if (done) kind = 'done';
+      else if (k === hiA || k === hiB) kind = 'compare';
+      else if (k === hiW) kind = 'write';
+      drawOne(k, kind, k === hiA || k === hiB || k === hiW, 0);
+    }
+
+    // 交换中的两根柱：水平滑动 + 垂直错位，避免重叠
+    if (isSwap && hiA >= 0 && hiB >= 0) {
+      const stepPx = (hiB - hiA) * step * ease;
+      const lift = Math.sin(Math.PI * Math.min(1, Math.max(0, ease))) * 26;
+      drawOne(hiA, 'swap', true, stepPx, fromV[hiA], -lift);
+      drawOne(hiB, 'swap', true, -stepPx, fromV[hiB], 0);
+
+      const x1 = padL + hiA * step + barW / 2;
+      const x2 = padL + hiB * step + barW / 2;
+      const yTop = baseY - Math.max((fromV[hiA] / maxV) * chartH, (fromV[hiB] / maxV) * chartH) - 18;
+      g.save();
+      g.globalAlpha = (1 - ease) * .55 + .15;
+      g.strokeStyle = '#fb7185';
+      g.lineWidth = 1.5;
+      g.beginPath();
+      const midX = (x1 + x2) / 2;
+      g.moveTo(x1, yTop);
+      g.quadraticCurveTo(midX, yTop - 22, x2, yTop);
+      g.stroke();
+      g.restore();
+    }
+
+    // 指针标记
+    if (ev && (ev.type === 'compare' || ev.type === 'swap')) {
+      const marks = [];
+      if (ev.i !== null && ev.i >= 0) marks.push({ k: ev.i, label: 'i' });
+      if (ev.type === 'compare' && ev.j !== null && ev.j >= 0 && ev.j !== ev.i) marks.push({ k: ev.j, label: 'j' });
+      marks.forEach(m => {
+        const cx = padL + m.k * step + barW / 2;
+        g.save();
+        g.fillStyle = ev.type === 'compare' ? '#fbbf24' : '#fb7185';
+        g.beginPath();
+        g.moveTo(cx, baseY + 2);
+        g.lineTo(cx - 4, baseY - 5);
+        g.lineTo(cx + 4, baseY - 5);
+        g.closePath();
+        g.fill();
+        if (n <= 34) {
+          g.font = '600 10px ui-monospace, monospace';
+          g.fillStyle = g.fillStyle;
+          g.fillText(m.label, cx, baseY + 30);
+        }
+        g.restore();
+      });
+    }
+
+    // 完成后整体提示条
+    if (done) {
+      g.save();
+      g.fillStyle = 'rgba(34,197,94,.10)';
+      roundRect(g, padL - 8, padT - 16, availW + 16, chartH + 26, 14);
+      g.fill();
+      g.restore();
+    }
+
+    // 顶部信息
+    g.save();
+    g.textAlign = 'left';
+    g.fillStyle = 'rgba(150,170,205,.75)';
+    g.font = '11px "Noto Sans SC", system-ui, sans-serif';
+    const typeText = ev ? ({ compare: '比较', swap: '交换', write: '写入', log: '输出' }[ev.type] || '') : '';
+    g.fillText(typeText ? typeText + ' · 第 ' + (i + 1) + ' 步' : (done ? '全部步骤执行完毕' : '等待运行'), padL - 6, 18);
+    g.textAlign = 'right';
+    g.fillStyle = 'rgba(110,130,170,.65)';
+    g.fillText(n + ' 个元素 · ' + len + ' 步', W - padR + 6, 18);
+    g.restore();
+  }
+
+  /* ================= 主循环 ================= */
+  function frame(ts) {
+    const dt = lastTs ? Math.min(100, ts - lastTs) : 16;
+    lastTs = ts;
+    if (state.playing && state.events.length) {
+      advance(dt);
+      state.dirty = true;
+    }
+    if (state.dirty) {
+      drawStage();
+      if (state.playing) updateHud();
+      state.dirty = false;
+    }
+    requestAnimationFrame(frame);
+  }
+
+  /* ================= 交互 ================= */
+  function setMode(mode) {
+    state.mode = mode;
+    codeWrap.className = 'code-wrap code-mode-' + mode;
+    document.querySelectorAll('#modeSeg .seg-btn').forEach(b => b.classList.toggle('active', b.dataset.mode === mode));
+    if (mode === 'view') {
+      renderCodeView();
+      lastHL = -1;
+      const ev = state.events.length ? state.events[Math.min(state.cursor, state.events.length - 1)] : null;
+      if (ev) highlightLine(ev.line || 1);
+    }
+  }
+
+  function togglePlay() {
+    if (!state.events.length) { runVisualization(); return; }
+    if (state.cursor >= state.events.length) { state.cursor = 0; state.t = 0; }
+    state.playing = !state.playing;
+    state.dirty = true;
+    updateHud();
+  }
+
+  function step(dir) {
+    state.playing = false;
+    const len = state.events.length;
+    if (!len) return;
+    state.cursor = clamp(state.cursor + dir, 0, len);
+    state.t = 0;
+    state.dirty = true;
+    updateHud();
+  }
+
+  function resetPlayback() {
+    state.playing = false;
+    state.cursor = 0;
+    state.t = 0;
+    state.log = '';
+    logText.textContent = '';
+    state.dirty = true;
+    completeBadge.classList.remove('show');
+    hideAlert();
+    updateHud();
+  }
+
+  function applySize(n) {
+    state.values = genValues(n);
+    sizeVal.textContent = n;
+    state.events = [];
+    state.initValues = state.values.slice();
+    state.cursor = 0; state.t = 0; state.playing = false;
+    state.result = null;
+    progress.max = 0; progress.value = 0;
+    stepLabel.textContent = '0 / 0';
+    stCmp.textContent = '0'; stSwp.textContent = '0'; stWri.textContent = '0'; stStep.textContent = '0';
+    statusText.textContent = '数据已更新为 ' + n + ' 个元素 · 点击「运行可视化」开始';
+    completeBadge.classList.remove('show');
+    hideAlert();
+    state.dirty = true;
+  }
+
+  /* ================= 初始化 ================= */
+  function init() {
+    // 预设下拉
+    presetSelect.innerHTML = PRESETS.map(p =>
+      '<option value="' + p.id + '">' + p.name + ' · ' + p.tag + '</option>'
+    ).join('');
+
+    const savedMine = loadMine();
+    codeArea.value = savedMine || PRESETS[0].code;
+    state.code = codeArea.value;
+    state.values = genValues(16);
+    state.initValues = state.values.slice();
+    renderRef();
+    renderCodeView();
+    parseNow();
+    setMode(location.hash.indexOf('edit') >= 0 ? 'edit' : 'view');
+    updateHud();
+    drawStage();
+
+    if (location.hash.indexOf('demo') >= 0) {
+      setTimeout(() => {
+        const m = location.hash.match(/demo-([a-z]+)/);
+        if (m) {
+          const p = PRESETS.find(x => x.id === m[1]);
+          if (p) { codeArea.value = p.code; state.code = p.code; presetSelect.value = m[1]; renderRef(); renderCodeView(); parseNow(); }
+        }
+        state.speed = 5;
+        runVisualization();
+        state.playing = false;
+        if (location.hash.indexOf('done') >= 0) {
+          state.cursor = state.events.length;
+        } else {
+          const k = state.events.findIndex(e => e.type === 'swap');
+          if (k > 0) { state.cursor = k; state.t = 0.55; }
+        }
+        state.dirty = true;
+        updateHud();
+      }, 150);
+    }
+
+    codeArea.addEventListener('input', () => {
+      state.code = codeArea.value;
+      saveMine();
+      const lines = state.code.split('\n').length;
+      renderGutter(lines);
+      scheduleParse();
+    });
+    codeArea.addEventListener('scroll', () => syncGutter(codeArea));
+
+    codeView.addEventListener('scroll', () => syncGutter(codeView));
+
+    presetSelect.addEventListener('change', () => {
+      renderRef();
+      const p = PRESETS.find(x => x.id === presetSelect.value);
+      statusText.textContent = '参考代码已切到「' + (p ? p.name : '示例') + '」· 点「载入到我的代码」后即可运行';
+    });
+
+    refView.addEventListener('scroll', () => { refGutter.scrollTop = refView.scrollTop; });
+    $('refLoadBtn').addEventListener('click', () => loadRefIntoEditor());
+    $('mineRunBtn').addEventListener('click', () => runVisualization());
+
+    document.querySelectorAll('#modeSeg .seg-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        setMode(btn.dataset.mode);
+        if (btn.dataset.mode === 'view') highlightLine(state.events[Math.min(state.cursor, state.events.length - 1)]?.line || 1);
+      });
+    });
+
+    entrySelect.addEventListener('change', () => { state.entry = entrySelect.value; resetPlayback(); });
+
+    $('runBtn').addEventListener('click', runVisualization);
+    playBtn.addEventListener('click', togglePlay);
+    $('prevBtn').addEventListener('click', () => step(-1));
+    $('nextBtn').addEventListener('click', () => step(1));
+    $('resetBtn').addEventListener('click', () => { state.playing = false; state.cursor = 0; state.t = 0; state.dirty = true; updateHud(); });
+
+    progress.addEventListener('input', () => {
+      state.playing = false;
+      state.cursor = clamp(+progress.value, 0, state.events.length);
+      state.t = 0;
+      state.dirty = true;
+      updateHud();
+    });
+
+    speedRange.addEventListener('input', () => {
+      state.speed = +speedRange.value;
+      speedVal.textContent = state.speed + '×';
+    });
+
+    sizeRange.addEventListener('input', () => {
+      sizeVal.textContent = sizeRange.value;
+    });
+    sizeRange.addEventListener('change', () => applySize(+sizeRange.value));
+
+    $('shuffleBtn').addEventListener('click', () => {
+      const n = +sizeRange.value;
+      state.values = genValues(n);
+      state.initValues = state.values.slice();
+      state.events = []; state.cursor = 0; state.t = 0; state.playing = false; state.result = null;
+      progress.max = 0; progress.value = 0; stepLabel.textContent = '0 / 0';
+      stCmp.textContent = '0'; stSwp.textContent = '0'; stWri.textContent = '0'; stStep.textContent = '0';
+      statusText.textContent = '已生成新的随机数据 · 点击「运行可视化」';
+      completeBadge.classList.remove('show');
+      hideAlert();
+      state.dirty = true;
+    });
+
+    $('customBtn').addEventListener('click', () => {
+      customPop.classList.toggle('show');
+      if (customPop.classList.contains('show')) customInput.focus();
+    });
+    $('customOk').addEventListener('click', () => {
+      const arr = customInput.value.split(/[^0-9-]+/).filter(s => s !== '').map(Number).filter(v => !isNaN(v));
+      if (arr.length < 2) { statusText.textContent = '自定义数据至少需要 2 个数字'; return; }
+      const limited = arr.slice(0, 60).map(v => clamp(Math.round(v), 0, 999));
+      if (arr.length > 60) statusText.textContent = '数据已截断为 60 个元素';
+      state.values = limited;
+      sizeRange.value = Math.min(60, Math.max(5, limited.length));
+      sizeVal.textContent = sizeRange.value;
+      customPop.classList.remove('show');
+      state.events = []; state.cursor = 0; state.t = 0; state.playing = false; state.result = null;
+      progress.max = 0; progress.value = 0;
+      stCmp.textContent = '0'; stSwp.textContent = '0'; stWri.textContent = '0'; stStep.textContent = '0';
+      statusText.textContent = '已应用自定义数据（' + limited.length + ' 个）· 点击「运行可视化」';
+      completeBadge.classList.remove('show'); hideAlert();
+      state.dirty = true;
+    });
+    customInput.addEventListener('keydown', e => { if (e.key === 'Enter') $('customOk').click(); });
+
+    logToggle.addEventListener('click', () => {
+      const open = logBox.classList.toggle('open');
+      logToggle.querySelector('span').textContent = open ? '输出日志 ▴' : '输出日志 ▾';
+      state.dirty = true;
+    });
+
+    document.addEventListener('keydown', e => {
+      const tag = (e.target.tagName || '').toLowerCase();
+      if (tag === 'textarea' || tag === 'input' || tag === 'select') return;
+      if (e.code === 'Space') { e.preventDefault(); togglePlay(); }
+      else if (e.code === 'ArrowRight') { e.preventDefault(); step(1); }
+      else if (e.code === 'ArrowLeft') { e.preventDefault(); step(-1); }
+    });
+
+    window.addEventListener('resize', () => { state.dirty = true; });
+    if (window.ResizeObserver) new ResizeObserver(() => { state.dirty = true; }).observe(stageWrap);
+
+    requestAnimationFrame(frame);
+    setTimeout(() => { state.dirty = true; }, 300);
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+  else init();
+})();
+
+</script>
+</body>
+</html>
